@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEO Cascade Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a research instrument for orbital sustainability — exact, sober, numbers first, every assumption editable.
+   IDEA: an air-traffic control room for low Earth orbit: one radar scope, a bank of switches per operator, trend instruments, and a planning desk for policy.
+   PICTURE: the live 3D Earth with every population drawn as dots, coloured by type or by operator; fan charts for uncertainty.
+   COLOUR and TYPE: night-sky ground; cyan working satellites, amber dead hardware, red fragments, magenta for chain-reaction signals; B612 cockpit lettering.
+   LAYOUT: transport bar, scenarios, scope + control tabs, instruments, economics, uncertainty, comparison, method. */
+:root{--bg:#04070e;--bg2:#0a1020;--panel:#0c1326;--line:#1b2744;--ink:#e7edf7;--mut:#8f9bb3;--act:#6fd3ff;--der:#ffb03b;--trk:#ff5146;--un:#8d9ac0;--leg:#8d9ac0;--g1:#ffb03b;--g2:#ff3d8b;--ok:#46d39a;--warn:#ffb03b;--bad:#ff5146;--earth1:#123a6b;--earth2:#06162e;--land:#5f88b8;--acc:#6fd3ff;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef2f8;--bg2:#e3e9f3;--panel:#ffffff;--line:#cfd8e6;--ink:#0b1426;--mut:#56637c;--act:#0077b8;--der:#c46a00;--trk:#d1261b;--un:#6b7796;--leg:#6b7796;--g1:#c46a00;--g2:#c2186a;--ok:#118a5c;--warn:#b86400;--bad:#cc2418;--earth1:#5d8fc9;--earth2:#24507f;--land:#e8f0fa;--acc:#0067a3;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef2f8;--bg2:#e3e9f3;--panel:#ffffff;--line:#cfd8e6;--ink:#0b1426;--mut:#56637c;--act:#0077b8;--der:#c46a00;--trk:#d1261b;--un:#6b7796;--leg:#6b7796;--g1:#c46a00;--g2:#c2186a;--ok:#118a5c;--warn:#b86400;--bad:#cc2418;--earth1:#5d8fc9;--earth2:#24507f;--land:#e8f0fa;--acc:#0067a3;color-scheme:light}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 B612,system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"B612 Mono",ui-monospace,monospace}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:0 0 8px}
+p{max-width:74ch}a{color:var(--acc)}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+select,input[type=number],input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-height:38px;font-size:15px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:28px}
+input[type=color]{width:38px;height:34px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.mut{color:var(--mut)}.small{font-size:13px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:400}
+td.n,th.n{text-align:right;font-family:"B612 Mono",monospace;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.note{font-size:12px;color:var(--mut);margin:4px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hdr{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.hdr .sub{margin:8px 0 0;color:var(--mut);font-size:14px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.tools input[type=range]{width:90px}
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px max(4vw,14px)}
+.clock{font:700 26px/1 "B612 Mono",monospace;min-width:6ch}.clock small{display:block;font:400 12px B612;color:var(--mut);margin-top:3px}
+.speeds{display:flex;flex-wrap:wrap;gap:4px}.speeds button{min-height:36px;padding:6px 9px;font-size:13px}.speeds .sep{width:1px;background:var(--line);margin:0 4px}
+.nav{display:flex;gap:16px;overflow-x:auto;padding:0 max(4vw,14px) 8px;font-size:13px}.nav a{flex:none;color:var(--mut);text-decoration:none}.nav a:hover{color:var(--ink)}
+@media(max-width:600px){.bar{position:static}.speeds{flex-wrap:nowrap;overflow-x:auto;width:100%}.speeds button{flex:none}.clock{font-size:22px}}
+</style>
+<header class="band" style="padding-bottom:6px"><div class="wrap hdr">
+  <div><h1>LEO cascade lab</h1>
+    <p class="sub">Debris cascades, operators, economics and policy in low Earth orbit · NASA breakup model · NRL MSIS 2.1 · 36 shells × 12 debris sizes from 1 mm · Monte Carlo uncertainty</p></div>
+  <div class="tools"><button id="musicBtn" aria-pressed="false">♪ Music off</button><label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.4"></label><button id="themeBtn">Light theme</button></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <button id="playBtn" class="on">❚❚ Pause</button>
+  <div class="clock" id="clock">2026.9<small id="clockSub">December 2026</small></div>
+  <div class="speeds" id="speeds"></div>
+  <button id="restartBtn">Restart from 2026</button>
+</div>
+<nav class="nav scroll"><a href="#scope">Orbit view</a><a href="#chain">Chain reaction</a><a href="#econ">Operators and economics</a><a href="#unc">Uncertainty</a><a href="#cmp">Compare scenarios</a><a href="#results">Results and exports</a><a href="#shells">Shells</a><a href="#check">Starting point</a><a href="#method">How it works</a><a href="#sources">Sources</a></nav>
+</div>
+
+<style>
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.presets button{text-align:left;padding:10px 12px;display:grid;gap:2px;min-height:62px;align-content:start}
+.presets b{font-size:14px}.presets span{font-size:12px;color:var(--mut)}.presets button.on span{color:inherit;opacity:.85}
+</style>
+<section class="band" style="padding-block:16px 6px"><div class="wrap"><div class="presets" id="presets"></div></div></section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.scope{position:relative;height:clamp(380px,62vh,700px);border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,var(--bg2),var(--bg) 70%);touch-action:pan-y}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.scope .status{position:absolute;left:12px;top:10px;right:12px;font-size:13px;color:var(--mut);pointer-events:none}.scope .status b{color:var(--ink);font-weight:400}
+.vbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 4px;font-size:13px}
+.vbar label{display:flex;gap:6px;align-items:center;color:var(--mut)}.vbar input[type=range]{width:100px}.vbar select{width:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--acc);min-height:32px}details p{font-size:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}.tabs button{flex:1 1 auto;min-height:38px;font-size:13px}
+.pane{display:none}.pane.on{display:block}
+.row{display:grid;gap:4px;margin:10px 0}
+.row .lab{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}.row .lab b{color:var(--ink);font-weight:400;font-family:"B612 Mono",monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:34px;padding:5px 9px;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g2 label,.g3 label{display:grid;gap:3px;font-size:12px;color:var(--mut);align-content:end}
+.tog{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:8px 0;cursor:pointer}.tog input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts button{min-height:46px}
+.op{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:8px 0;background:var(--bg2)}
+.op>summary{display:flex;gap:8px;align-items:center;padding:8px 0;color:var(--ink);list-style:none;min-height:44px}
+.op>summary::-webkit-details-marker{display:none}
+.op>summary i{width:12px;height:12px;border-radius:50%;flex:none}.op>summary span{flex:1}.op>summary small{color:var(--mut);font-family:"B612 Mono",monospace;font-size:12px;text-align:right}
+.op .g3{padding-bottom:10px}
+.panescroll{max-height:640px;overflow:auto;padding-right:4px}
+</style>
+<section class="band" id="scope" style="padding-top:10px"><div class="wrap main">
+  <div class="card">
+    <div class="scope" id="scopeBox"><canvas id="orbit" aria-label="3D view of objects in low Earth orbit"></canvas><div class="status" id="scopeStatus"></div></div>
+    <div class="vbar">
+      <label>Zoom <input id="zoom" type="range" min="0.6" max="6" step="0.05" value="1"> <span class="num" id="zoomV">1.0×</span></label>
+      <label>Dot size <input id="dotSize" type="range" min="40" max="300" step="10" value="100"> <span class="num" id="dotV">100%</span></label>
+      <label>One dot is <select id="dotScale"><option>1</option><option>10</option><option>100</option><option selected>500</option><option>2000</option><option>10000</option><option>100000</option></select> objects</label>
+    </div>
+    <div class="vbar">
+      <label><input type="checkbox" id="byOp" checked> Colour working satellites by operator</label>
+      <label><input type="checkbox" id="markB" checked> Mark breakups</label>
+      <label><input type="checkbox" id="farSide"> Show far side</label>
+      <label><input type="checkbox" id="surf" checked> Earth surface</label>
+      <button id="resetView" style="min-height:34px;padding:4px 10px">Reset view</button>
+      <span class="small mut" id="dotNote"></span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <details><summary>How to read this view</summary>
+      <p>Earth is seen from about 24,000 km in perspective. Each dot stands for a fixed number of real objects (“one dot is”); when that would mean too many dots, every population is thinned by the same factor and the note beside the controls says so. Debris under 1 cm is modelled but not drawn.</p>
+      <p>The model tracks how many objects of each kind sit in each 50 km shell. Dots are placed on random orbits at the right altitude; working satellites use their operator's inclination, everything else is spread over all inclinations. Density is honest, exact positions are illustrative.</p>
+      <p>A breakup starts as a tight cloud on the parent's orbit, in its own colour; slightly different speeds smear it into a ring within a few orbits, as real debris clouds do. Colours last three simulated years. At 20 minutes or 2 hours per second dots move at true orbital speed; at the year-per-second speeds orbits are drawn at 20 minutes per second.</p>
+      <p>Drag to turn the globe; Ctrl (⌘) + scroll, the slider, or double-click zooms (Shift + double-click zooms out). Land outlines are Natural Earth 1:110m with a sketched Arctic ice edge.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="tabs" role="tablist"><button data-t="ops" class="on">Operators</button><button data-t="phys">Physics</button><button data-t="pol">Policy</button><button data-t="eco">Economics</button></div>
+    <div class="pane on panescroll" id="p-ops">
+      <p class="note" style="margin-top:0">Each operator has its own altitude band, schedule, hardware, behaviour and finances. Counts today follow McDowell and constellation trackers (late 2026); plans follow licences and announced targets. Satellite costs and revenues are illustrative estimates in US$ millions; change them to your own. Starmind's schedule is an assumption that meets the FCC's deadlines (first satellite by 2033, 10% by 2035, half by 2038, all by 2040); the FCC has deferred its satellites above 600 km until SpaceX files a final debris plan, and its hardware is not public.</p>
+      <div id="opsList"></div>
+      <div class="acts" style="margin-top:8px"><button id="addOp">Add an operator</button><button id="allHouse">Better housekeeping for all</button></div>
+    </div>
+    <div class="pane panescroll" id="p-phys">
+      <div class="row"><div class="lab">Cratering debris <b id="craterV"></b></div><input id="crater" type="range" min="0" max="200" step="5"></div>
+      <div class="row"><div class="lab">Breakup fragments vs NASA model <b id="multV"></b></div><input id="mult" type="range" min="0.5" max="4" step="0.1"><p class="note">Real breakups scatter widely around the model's count, especially for large modern satellites.</p></div>
+      <div class="row"><div class="lab">Fragment size that kills half the satellites it hits <b id="l50V"></b></div><input id="killL50" type="range" min="1" max="15" step="0.5"><p class="note">Bigger strikes are more likely to hit something vital. Set so that today's fleet loses one or two satellites a year to collisions, consistent with how rarely losses are attributed to debris.</p></div>
+      <div class="row"><div class="lab">Untracked 1–10 cm debris today (restarts)</div><div class="chips" id="untrChips"></div></div>
+      <div class="row"><div class="lab">Debris 1 mm–1 cm today (restarts)</div><div class="chips" id="subChips"></div><p class="note">ESA's 2026 model estimates 1.5 million objects of 1–10 cm and 230 million of 1 mm–1 cm, but across all orbits; this model covers low orbit only, so its defaults sit below those totals.</p></div>
+      <div class="row"><div class="lab">Smallest tracked object <b id="trkV"></b></div><div class="g2"><label>Falls to, cm<select id="trackTo"><option>10</option><option>5</option><option>3</option><option>2</option></select></label><label>By year<input id="trackYear" type="number" min="2027" max="2080" step="1"></label></div><p class="note">Better tracking lets operators dodge smaller fragments.</p></div>
+      <label class="tog"><input type="checkbox" id="solar"><span>The 11-year solar cycle changes drag</span></label>
+      <label class="tog"><input type="checkbox" id="expl"><span>Old hardware keeps exploding at the rate that holds debris steady</span></label>
+      <label class="tog"><input type="checkbox" id="fragFrag"><span>Fragments also break up larger fragments</span></label>
+    </div>
+    <div class="pane panescroll" id="p-pol">
+      <h3>Orbital-use fee</h3>
+      <div class="row"><div class="lab">Fee per satellite per year <b id="feeV"></b></div><input id="fee" type="range" min="0" max="500000" step="5000"></div>
+      <div class="g3"><label>Starts in<input id="feeStart" type="number" min="2027" max="2080"></label><label>Grows per year, %<input id="feeGrowth" type="number" min="0" max="30" step="0.5"></label><label>Stops rising in<input id="feeStop" type="number" min="2027" max="2100"></label></div>
+      <label class="tog"><input type="checkbox" id="respond"><span>Operators shrink fleets when fees plus expected collision losses eat their margin</span></label>
+      <h3 style="margin-top:14px">Active debris removal</h3>
+      <div class="row"><div class="lab">Large dead objects removed per year <b id="adrV"></b></div><input id="adr" type="range" min="0" max="500" step="5"></div>
+      <div class="g2"><label>Starts in<input id="adrStart" type="number" min="2027" max="2080"></label><label>Cost per removal, $M<input id="adrCost" type="number" min="0" max="500" step="1"></label></div>
+      <p class="note">Removal targets the shells where dead hardware meets the most debris.</p>
+      <h3 style="margin-top:14px">Traffic rules</h3>
+      <label class="tog"><input type="checkbox" id="opRule"><span>Operators stop launching into a shell where a satellite has over a 50% chance of loss per year</span></label>
+      <div class="acts" style="margin-top:10px"><button id="trigBtn">Break up one satellite</button><button id="haltBtn">Halt all launches</button></div>
+    </div>
+    <div class="pane panescroll" id="p-eco">
+      <div class="g2">
+        <label>Discount rate, %<input id="discount" type="number" min="0" max="20" step="0.5"></label>
+        <label>Cost per avoidance manoeuvre, $<input id="manCost" type="number" min="0" max="100000" step="100"></label>
+      </div>
+      <div class="row"><div class="lab">Manoeuvres per collision avoided <b id="manPerV"></b></div><input id="manPer" type="range" min="1000" max="100000" step="1000"><p class="note">Calibrated so Starlink makes about 414,000 manoeuvres a year at the end of 2026, the annual rate in SpaceX's December 2025–May 2026 report to the FCC. A satellite is counted at no more than one manoeuvre a day.</p></div>
+      <p class="note">Industry value is discounted revenue minus spending on satellites, manoeuvres and debris removal. Fees are transfers and shown separately. Losses are valued at the cost of a replacement satellite.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.stat{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:14px}
+.badge{font:700 15px B612;padding:8px 14px;border-radius:999px;border:1px solid currentColor}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{font:700 clamp(18px,2.2vw,23px)/1.2 "B612 Mono",monospace;white-space:nowrap}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chart h3{font-size:14px;margin:0}.chart p{font-size:12px;color:var(--mut);margin:2px 0 6px}
+.fig{position:relative;height:250px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:12px/1.4 "B612 Mono",monospace;white-space:nowrap;display:none;z-index:2;box-shadow:0 4px 18px #0005}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:6px}.clegend i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:3px}
+</style>
+<section class="band" id="chain" style="background:var(--bg2)"><div class="wrap">
+  <div class="stat"><h2 style="margin:0">Chain reaction</h2><span class="badge" id="badge">Slow burn</span><span class="mut small" id="badgeTxt"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="charts">
+    <div class="chart"><h3>Objects in low Earth orbit</h3><p>Log scale.</p><div class="fig"><canvas id="c1"></canvas><div class="tip"></div></div><div class="clegend" id="l1"></div></div>
+    <div class="chart"><h3>Satellite breakups per year</h3><p>Expected catastrophic collisions a year (log). The cascade feeds itself once most come from earlier collisions' fragments.</p><div class="fig"><canvas id="c2"></canvas><div class="tip"></div></div><div class="clegend" id="l2"></div></div>
+    <div class="chart"><h3>Where debris over 1 cm came from</h3><p>Share of fragments by origin.</p><div class="fig"><canvas id="c3"></canvas><div class="tip"></div></div><div class="clegend" id="l3"></div></div>
+    <div class="chart"><h3>Objects per cubic km, by altitude</h3><p>Log scale, now. Shaded: the new constellations' bands.</p><div class="fig"><canvas id="c4"></canvas><div class="tip"></div></div><div class="clegend" id="l4"></div></div>
+    <div class="chart" style="grid-column:1/-1"><h3>Successors per fragment, by birth altitude</h3><p>New fragments over 1 cm that one fragment born here makes before it re-enters, with today's traffic. Above 1, each fragment more than replaces itself.</p><div class="fig"><canvas id="c5"></canvas><div class="tip"></div></div><div class="clegend" id="l5"></div></div>
+  </div>
+</div></section>
+
+<style>
+.bars{display:grid;gap:6px;font-size:13px}
+.bars .r{display:grid;grid-template-columns:minmax(90px,170px) 1fr 1fr;gap:10px;align-items:center}
+.bars .bL,.bars .bR{height:20px;position:relative;background:var(--bg2);border-radius:4px}
+.bars .bL i{position:absolute;right:0;top:0;bottom:0;background:var(--der);border-radius:4px}
+.bars .bR i{position:absolute;left:0;top:0;bottom:0;background:var(--trk);border-radius:4px}
+.bars em{position:absolute;top:1px;font:12px "B612 Mono",monospace;font-style:normal;color:var(--ink);white-space:nowrap}
+.bars .bL em{left:4px}.bars .bR em{right:4px}
+.bars .hd{color:var(--mut);font-size:12px}
+@media(max-width:600px){.bars .r{grid-template-columns:1fr 1fr}.bars .r>span:first-child{grid-column:1/-1}}
+</style>
+<section class="band" id="econ"><div class="wrap">
+  <h2>Operators and economics</h2>
+  <div class="kpis" id="ekpis"></div>
+  <div class="charts">
+    <div class="chart"><h3>Working satellites by operator</h3><p>Stacked.</p><div class="fig"><canvas id="c6"></canvas><div class="tip"></div></div><div class="clegend" id="l6"></div></div>
+    <div class="chart"><h3>Satellites lost to collisions each year</h3><p>By operator, log scale.</p><div class="fig"><canvas id="c7"></canvas><div class="tip"></div></div><div class="clegend" id="l7"></div></div>
+    <div class="chart"><h3>Money each year</h3><p>US$ billions a year: service revenue, what debris costs operators (replacing lost satellites plus manoeuvres), removal spending, fees collected.</p><div class="fig"><canvas id="c8"></canvas><div class="tip"></div></div><div class="clegend" id="l8"></div></div>
+    <div class="chart"><h3>Avoidance manoeuvres each year</h3><p>All operators, log scale.</p><div class="fig"><canvas id="c9"></canvas><div class="tip"></div></div><div class="clegend" id="l9"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Who leaves debris, and who pays for it</h3>
+    <p class="note" style="margin-bottom:10px">Left: dead satellites each operator has left behind plus fragments over 1 cm shed by its hardware, as a share of the total. Right: each operator's share of satellites lost. A fleet whose right bar outruns its left is paying for debris others made.</p>
+    <div class="bars" id="whoBars"></div>
+    <div class="scroll" style="margin-top:12px"><table id="opTable"><thead><tr><th>Operator</th><th class="n">Working</th><th class="n">Plan now</th><th class="n">Dead left</th><th class="n">Fragments shed</th><th class="n">Lost</th><th class="n">Loss cost, $bn</th><th class="n">Manoeuvres</th><th class="n">Fleet kept by fees and risk</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<style>
+.runbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px}.runbar label{display:flex;gap:6px;align-items:center}.runbar select{width:auto}
+.prog{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.torn{display:grid;gap:6px;font-size:13px}
+.torn .r{display:grid;grid-template-columns:minmax(120px,240px) 1fr;gap:10px;align-items:center}
+.torn .b{position:relative;height:22px;background:var(--bg2);border-radius:4px}
+.torn .b i{position:absolute;top:0;bottom:0;border-radius:3px}
+.torn .b .mid{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.torn .b em{position:absolute;top:2px;font:12px "B612 Mono",monospace;font-style:normal;white-space:nowrap}
+.pct{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+#cTable td:first-child{min-width:180px}
+</style>
+<section class="band" id="unc" style="background:var(--bg2)"><div class="wrap">
+  <h2>Uncertainty</h2>
+  <p>Runs the current setup many times in the background. With “vary uncertain inputs” on, each run also draws today's debris counts, the breakup multiplier, cratering, the kill size, and every operator's disposal and avoidance failure rates from the ranges in the method section. Bands show the middle 80% of runs.</p>
+  <div class="runbar"><label class="small mut">Runs <select id="eN"><option>10</option><option selected>20</option><option>50</option><option>100</option></select></label>
+    <label class="small mut">Years <select id="eY"><option value="50">50</option><option value="75" selected>75</option><option value="100">100</option></select></label>
+    <label class="small"><input type="checkbox" id="eUnc" checked> Vary uncertain inputs</label>
+    <button id="eRun" class="on">Run ensemble</button><button id="eStop">Stop</button><div class="prog"><i id="eProg"></i></div><span class="small mut" id="eTxt">Not run yet</span></div>
+  <div class="pct" id="ePct"></div>
+  <div class="charts" style="margin-top:14px">
+    <div class="chart"><h3>Debris over 1 cm</h3><p>Median and 10th–90th percentile, log scale.</p><div class="fig"><canvas id="f1"></canvas><div class="tip"></div></div></div>
+    <div class="chart"><h3>Working satellites</h3><p>Median and 10th–90th percentile, log scale.</p><div class="fig"><canvas id="f2"></canvas><div class="tip"></div></div></div>
+    <div class="chart"><h3>Breakups per year</h3><p>Median and 10th–90th percentile, log scale.</p><div class="fig"><canvas id="f3"></canvas><div class="tip"></div></div></div>
+    <div class="chart"><h3>Industry value to date</h3><p>Discounted, US$ billions. Median and 10th–90th percentile.</p><div class="fig"><canvas id="f4"></canvas><div class="tip"></div></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Which assumptions matter most</h3>
+    <p class="note">Each bar moves one assumption to its low and high value with everything else held at the current setup, using the model's expected values (no randomness). Longer bars matter more.</p>
+    <div class="runbar"><label class="small mut">Outcome <select id="tMetric"><option value="ks">Year Kessler syndrome begins</option><option value="frag2060">Debris over 1 cm in 2060</option><option value="act2060">Working satellites in 2060</option><option value="lost2060">Satellites lost by 2060</option><option value="npv">Industry value by 2076, $bn</option></select></label>
+      <button id="tRun" class="on">Run tornado</button><div class="prog"><i id="tProg"></i></div><span class="small mut" id="tTxt"></span></div>
+    <div class="torn" id="torn"></div>
+  </div>
+</div></section>
+
+<section class="band" id="cmp"><div class="wrap">
+  <h2>Compare scenarios</h2>
+  <p>Save the current setup, change something, save again, then run them side by side. Each scenario runs as an ensemble with the settings above.</p>
+  <div class="runbar"><input type="text" id="cName" placeholder="Name this scenario" style="max-width:280px"><button id="cSave">Save current setup</button><button id="cRun" class="on">Run comparison</button><button id="cStop">Stop</button><div class="prog"><i id="cProg"></i></div><span class="small mut" id="cTxt"></span></div>
+  <div class="chips" id="cList"></div>
+  <div class="scroll" style="margin-top:12px"><table id="cTable"><thead><tr><th>Scenario</th><th class="n">Self-sustaining</th><th class="n">Kessler syndrome</th><th class="n">Fleet below half</th><th class="n">Debris 2050</th><th class="n">Debris 2075</th><th class="n">Lost by 2050</th><th class="n">Industry value, $bn</th><th class="n">Removal spend, $bn</th><th class="n">Fees, $bn</th></tr></thead><tbody></tbody></table></div>
+  <div class="charts" style="margin-top:14px">
+    <div class="chart"><h3>Debris over 1 cm, medians</h3><div class="fig"><canvas id="k1"></canvas><div class="tip"></div></div><div class="clegend" id="kl"></div></div>
+    <div class="chart"><h3>Working satellites, medians</h3><div class="fig"><canvas id="k2"></canvas><div class="tip"></div></div></div>
+  </div>
+  <p class="note">Years are medians across runs (“Never” if fewer than half the runs reach it). Money is discounted to 2026 at the economics tab's rate.</p>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+.state{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}.state dt{color:var(--mut)}.state dd{margin:0;font-family:"B612 Mono",monospace;text-align:right}
+.log{height:360px;overflow:auto;font-size:13px;border-top:1px solid var(--line);margin-top:8px}
+.log div{padding:6px 2px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:5.2ch 1fr;gap:10px}.log .y{font-family:"B612 Mono",monospace;color:var(--mut)}
+.log .k-coll{color:var(--trk)}.log .k-thr{color:var(--g2);font-weight:700}.log .k-op{color:var(--der)}.log .k-manual,.log .k-break{color:var(--g2)}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+<section class="band" id="results" style="background:var(--bg2)"><div class="wrap">
+  <h2>Results and exports</h2>
+  <div class="res">
+    <div class="card"><h3>State of the run</h3><dl class="state" id="state"></dl>
+      <h3 style="margin-top:16px">Export</h3>
+      <div class="exp"><button data-x="html">HTML report</button><button data-x="pdf">PDF</button><button data-x="xlsx">XLSX workbook</button><button data-x="json">JSON raw data</button><button data-x="csv">Time series CSV</button><button id="copyJson">Copy JSON</button></div>
+      <p class="note" id="expNote">Exports include parameters, operators, yearly series, shells, events, thresholds, and any ensemble or comparison you have run.</p></div>
+    <div class="card"><h3 style="display:flex;justify-content:space-between;gap:10px;align-items:center">Event log <select id="logF" style="width:auto;min-height:34px;padding:4px"><option value="">Everything</option><option value="coll">Collisions</option><option value="expl">Explosions</option><option value="op">Operators</option><option value="thr">Thresholds</option><option value="manual">Your actions and scheduled events</option></select></h3>
+      <div class="log" id="log" aria-live="polite"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="shells"><div class="wrap">
+  <h2>Every altitude shell, now</h2>
+  <div class="scroll"><table id="shellT"><thead><tr><th>Altitude, km</th><th class="n">Working</th><th class="n">Dead</th><th class="n">Over 10 cm</th><th class="n">1–10 cm</th><th class="n">1 mm–1 cm</th><th class="n">Successors per fragment</th><th class="n">Annual chance of loss</th><th>Launches</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="check" style="background:var(--bg2)"><div class="wrap">
+  <h2>Starting point, checked against the record</h2>
+  <div class="scroll"><table id="checkT" class="stack"><thead><tr><th>Quantity</th><th class="n">This model, Dec 2026</th><th>Published record</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.prose{max-width:880px}.prose h3{font-size:18px;margin:22px 0 6px}
+.eq{font-family:"B612 Mono",monospace;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;font-size:13.5px;line-height:1.6}
+.prose ul{padding-left:20px}.prose li{margin:6px 0;max-width:74ch}.foot{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" id="method"><div class="wrap prose">
+  <h2>How it works</h2>
+  <h3>Populations</h3>
+  <p>Low Earth orbit is split into 36 shells, 50 km thick, from 200 to 2,000 km. Every operator has its own working satellites and its own dead ones; old rocket bodies and dead satellites from before 2027 form one more group. Fragments are counted in twelve size classes from 1 mm to 1 m, four per factor of ten, each tagged legacy, first-collision or later-generation. Objects at or above the tracking size (10 cm today, smaller if you improve tracking) can be dodged; smaller ones cannot.</p>
+  <h3>Collisions</h3>
+  <div class="eq">rate in a shell = N₁ · N₂ · σ · v / V        σ = π (r₁ + r₂)²        v = 10 km/s
+avoidance:   × (1 − p_avoid) for each working satellite that sees the object coming
+coordination: × c for two working satellites of the same operator (planned shells)</div>
+  <p>Collisions are drawn each step from a Poisson distribution. Fragments also hit fragments of 10 cm and up, if that option is on.</p>
+  <h3>What a hit does</h3>
+  <div class="eq">catastrophic if  ½ m v² / M  &gt;  40 J/g;   fragments  N(&gt;L) = k · 0.1 · M^0.75 · L^−1.71
+crater ejecta ≈ m · (v in km/s)² , taken from the target's mass
+chance a hit kills a working satellite = 1 / (1 + (L₅₀ / L)³),  zero below the shielding size</div>
+  <p>k is the breakup multiplier. Size classes heavier than half the released mass are dropped and the rest scaled, so no event creates mass. Old hardware explodes under the NASA explosion law, N(&gt;L) = 6 · L^−1.6, at the rate that leaves debris over 1 cm where it started after 40 years without new traffic.</p>
+  <h3>Where fragments go, and how they come down</h3>
+  <p>Kick speeds follow the NASA breakup model; each fragment is filed at the altitude a quarter of the way from perigee to apogee of its new orbit. Drag follows da/dt = −ρ · C<sub>d</sub> · (A/m) · √(μa), C<sub>d</sub> = 2.2, with density from NRL MSIS 2.1 averaged over latitude, local time and season and swinging over the 11-year solar cycle (about 30-fold at 600 km).</p>
+  <h3>Operators and policy</h3>
+  <p>Each operator follows its deployment schedule (Starmind uses the FCC's milestones: 100,000 by November 2035, 500,000 by 2038, a million by 2040), replaces losses, retires satellites after their design life and disposes of them with its own success rate. Operators stop launching into a shell where one of their satellites would have over a 50% chance of loss within a year, and resume below 20%. With fees and responses on, each operator keeps the share of its planned fleet given by (margin − fee − expected collision loss) ÷ margin, where margin is revenue minus the satellite's cost spread over its life. Removal takes the given number of dead objects a year from the shells where dead mass meets the most debris.</p>
+  <h3>Money</h3>
+  <p>Revenue accrues per working satellite-year. Debris costs are lost satellites at replacement cost plus avoidance manoeuvres. Manoeuvres = collisions dodged × a calibration factor (about the inverse of the action threshold) × cost each. Industry value is discounted revenue minus satellite, manoeuvre and removal spending. Ensembles, comparisons and the tornado chart step every 0.1 years; quarter-year steps understated debris growth by about 9%.</p>
+  <h3>Thresholds</h3>
+  <ul><li><b>Self-sustaining:</b> remove every working satellite and debris over 1 cm still doubles in under 25 years.</li><li><b>Kessler syndrome:</b> over one breakup a year, most caused by fragments of earlier collisions.</li><li><b>Fleet below half:</b> working satellites fall under half of all operators' current plans, after any cut-backs operators chose because of fees or risk.</li><li><b>Successors per fragment:</b> new fragments over 1 cm one fragment makes before re-entry, summing every shell it falls through.</li></ul>
+  <h3>Uncertainty ranges</h3>
+  <ul class="small"><li>Untracked 1–10 cm debris: 400,000 to 1.5 million (log-uniform). Debris 1 mm–1 cm: 50 to 230 million.</li><li>Breakup multiplier: 0.7 to 3. Cratering: 50% to 150%. Kill size L₅₀: 3 to 10 cm.</li><li>Each operator's disposal failure rate × 0.5 to 2; avoidance failure rate × 0.3 to 3.</li></ul>
+  <h3>What it leaves out</h3>
+  <ul><li>Each fragment's ellipse is reduced to one altitude, and objects in a shell are well mixed; real constellations' planes and phasing are only represented by the coordination factor.</li><li>No geostationary or highly elliptical orbits, no launch-vehicle stages from new launches, no anti-satellite tests unless you trigger or schedule one.</li><li>Debris under 1 mm is ignored. Small fragments keep the breakup model's light, flaky area-to-mass ratio; denser debris would stay up longer.</li><li>Economics are deliberately simple: no demand saturation, prices, insurance markets or strategic behaviour beyond the fee-and-risk response.</li><li>All figures depend on assumptions; the tornado and ensemble views show how much.</li></ul>
+</div></section>
+
+<section class="band" id="sources" style="background:var(--bg2)"><div class="wrap prose">
+  <h2>Sources</h2>
+  <ul class="small">
+    <li><a href="https://satellitetoday.com/connectivity/2026/11/25/fcc-approves-spacexs-1-million-satellite-orbital-data-center-constellation">Via Satellite: FCC approves SpaceX's 1-million-satellite constellation (25 Nov 2026)</a>; deployment milestones as reported by Advanced Television, 26 Nov 2026</li>
+    <li><a href="https://planet4589.org/space/stats/active.html">Jonathan McDowell, active satellites</a> (17,316 active, 11,177 Starlinks, 26 Nov 2026)</li>
+    <li><a href="https://orbitalradar.com/satellite-internet/guowang-qianfan">Orbital Radar: Guowang and Qianfan</a>; <a href="https://orbitalradar.com/satellites/operator/amazon-kuiper">Amazon Leo licence and shells</a></li>
+    <li><a href="https://space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst">Space.com on SpaceX's Dec 2025–May 2026 FCC report: 207,152 manoeuvres</a></li>
+    <li><a href="https://sdup.esoc.esa.int/discosweb/statistics/embed/bythenumbers">ESA DISCOS statistics, MASTER-8 population (Feb 2026)</a> · <a href="https://www.esa.int/Space_Safety/Space_Debris/ESA_Space_Environment_Report_2026">ESA Space Environment Report 2026</a> · <a href="https://www.esa.int/Space_Safety/Space_Debris/About_space_debris">ESA: About space debris</a> · <a href="https://orbitaldebris.jsc.nasa.gov/faq/">NASA Orbital Debris FAQ</a></li>
+    <li><a href="https://aviationweek.com/space/catastrophic-space-collisions-every-5-9-years-experts">Aviation Week: catastrophic collisions every 5–9 years, congressional researchers</a> · <a href="https://spacesecurity.wse.jhu.edu/?p=627">Johns Hopkins list of accidental collisions</a></li>
+    <li><a href="https://doi.org/10.1029/JA083iA06p02637">Kessler &amp; Cour-Palais (1978)</a> · Kessler et al. (2010), AAS 10-016 · <a href="https://doi.org/10.1016/S0273-1177(01)00423-9">Johnson et al. (2001), NASA breakup model</a></li>
+    <li><a href="https://doi.org/10.1073/pnas.1921260117">Rao, Burgess &amp; Kaffine (2020), Orbital-use fees could more than quadruple the value of the space industry, PNAS 117(23):12756–12762</a>: optimal fee rising 14% a year to about $235,000 per satellite-year in 2040</li>
+    <li><a href="https://github.com/SWxTREC/pymsis">NRL MSIS 2.1 via pymsis</a> · <a href="https://github.com/topojson/world-atlas">Natural Earth via world-atlas</a></li>
+  </ul>
+  <p class="foot">Builds on the idea of Jack O'Brien's <a href="https://kesslersyndromesimulation.netlify.app/">Kessler Syndrome Simulator</a>. An independent research and teaching model with its own code and calibration, not a forecast or an operational tool; provided without warranty and not affiliated with any organisation named. Operator costs and revenues are illustrative estimates. Typeface: B612 (SIL OFL 1.1).</p>
+</div></section>
+
+<script>const RHO={"min": [1.627e-10, 6.801e-11, 3.1e-11, 1.508e-11, 7.717e-12, 4.104e-12, 2.251e-12, 1.265e-12, 7.26e-13, 4.245e-13, 2.529e-13, 1.535e-13, 9.522e-14, 6.05e-14, 3.952e-14, 2.664e-14, 1.858e-14, 1.343e-14, 1.007e-14, 7.804e-15, 6.234e-15, 5.11e-15, 4.278e-15, 3.643e-15, 3.144e-15, 2.741e-15, 2.41e-15, 2.133e-15, 1.898e-15, 1.696e-15, 1.52e-15, 1.368e-15, 1.234e-15, 1.116e-15, 1.012e-15, 9.199e-16, 8.38e-16, 7.651e-16, 7e-16, 6.418e-16, 5.897e-16, 5.43e-16, 5.01e-16, 4.633e-16, 4.292e-16, 3.985e-16, 3.706e-16, 3.455e-16, 3.226e-16, 3.018e-16, 2.829e-16, 2.657e-16, 2.5e-16, 2.356e-16, 2.224e-16, 2.103e-16, 1.992e-16, 1.89e-16, 1.796e-16, 1.708e-16, 1.628e-16, 1.553e-16, 1.484e-16, 1.419e-16, 1.359e-16, 1.303e-16, 1.251e-16, 1.202e-16, 1.157e-16, 1.114e-16, 1.073e-16, 1.035e-16, 9.995e-17], "mean": [2.384e-10, 1.173e-10, 6.243e-11, 3.513e-11, 2.059e-11, 1.246e-11, 7.738e-12, 4.904e-12, 3.161e-12, 2.067e-12, 1.368e-12, 9.154e-13, 6.188e-13, 4.223e-13, 2.91e-13, 2.024e-13, 1.422e-13, 1.01e-13, 7.256e-14, 5.278e-14, 3.892e-14, 2.913e-14, 2.214e-14, 1.711e-14, 1.345e-14, 1.076e-14, 8.754e-15, 7.238e-15, 6.076e-15, 5.172e-15, 4.458e-15, 3.886e-15, 3.419e-15, 3.033e-15, 2.71e-15, 2.436e-15, 2.2e-15, 1.996e-15, 1.817e-15, 1.659e-15, 1.519e-15, 1.394e-15, 1.282e-15, 1.181e-15, 1.089e-15, 1.006e-15, 9.308e-16, 8.621e-16, 7.993e-16, 7.418e-16, 6.892e-16, 6.409e-16, 5.966e-16, 5.558e-16, 5.182e-16, 4.837e-16, 4.518e-16, 4.223e-16, 3.951e-16, 3.7e-16, 3.467e-16, 3.252e-16, 3.053e-16, 2.868e-16, 2.696e-16, 2.537e-16, 2.389e-16, 2.252e-16, 2.124e-16, 2.005e-16, 1.894e-16, 1.791e-16, 1.695e-16], "max": [3.239e-10, 1.755e-10, 1.022e-10, 6.24e-11, 3.947e-11, 2.566e-11, 1.704e-11, 1.152e-11, 7.908e-12, 5.496e-12, 3.861e-12, 2.739e-12, 1.959e-12, 1.412e-12, 1.025e-12, 7.491e-13, 5.509e-13, 4.077e-13, 3.036e-13, 2.274e-13, 1.715e-13, 1.301e-13, 9.943e-14, 7.651e-14, 5.933e-14, 4.637e-14, 3.655e-14, 2.906e-14, 2.333e-14, 1.89e-14, 1.547e-14, 1.279e-14, 1.069e-14, 9.017e-15, 7.684e-15, 6.61e-15, 5.739e-15, 5.025e-15, 4.435e-15, 3.943e-15, 3.529e-15, 3.178e-15, 2.877e-15, 2.618e-15, 2.392e-15, 2.193e-15, 2.019e-15, 1.863e-15, 1.724e-15, 1.599e-15, 1.487e-15, 1.384e-15, 1.291e-15, 1.206e-15, 1.128e-15, 1.057e-15, 9.907e-16, 9.297e-16, 8.733e-16, 8.211e-16, 7.726e-16, 7.275e-16, 6.855e-16, 6.464e-16, 6.099e-16, 5.758e-16, 5.44e-16, 5.142e-16, 4.863e-16, 4.602e-16, 4.357e-16, 4.127e-16, 3.911e-16], "alts": [200.0, 225.0, 250.0, 275.0, 300.0, 325.0, 350.0, 375.0, 400.0, 425.0, 450.0, 475.0, 500.0, 525.0, 550.0, 575.0, 600.0, 625.0, 650.0, 675.0, 700.0, 725.0, 750.0, 775.0, 800.0, 825.0, 850.0, 875.0, 900.0, 925.0, 950.0, 975.0, 1000.0, 1025.0, 1050.0, 1075.0, 1100.0, 1125.0, 1150.0, 1175.0, 1200.0, 1225.0, 1250.0, 1275.0, 1300.0, 1325.0, 1350.0, 1375.0, 1400.0, 1425.0, 1450.0, 1475.0, 1500.0, 1525.0, 1550.0, 1575.0, 1600.0, 1625.0, 1650.0, 1675.0, 1700.0, 1725.0, 1750.0, 1775.0, 1800.0, 1825.0, 1850.0, 1875.0, 1900.0, 1925.0, 1950.0, 1975.0, 2000.0]};
+</script>
+<script id="modelSrc">// ===== LEO cascade model v2: operators, 1 mm–1 m debris, economics and policy =====
+const Model = (() => {
+  const RE = 6371, MU = 3.986004418e14, NS = 36, NK = 12, DH = 50, H0 = 200, NO = 3, K1 = 4, K10 = 8;
+  const KYR = 10 * 3.15576e7, T0 = 2026.9;
+  const SH = Array.from({length: NS}, (_, i) => H0 + DH * i);
+  const VOL = SH.map(h => 4 / 3 * Math.PI * ((RE + h + DH) ** 3 - (RE + h) ** 3));
+  const LE = Array.from({length: NK + 1}, (_, k) => 0.001 * 10 ** (k / 4));
+  const LR = Array.from({length: NK}, (_, k) => 0.001 * 10 ** ((k + .5) / 4));
+  const AM = [0.5, 0.5, 0.5, 0.5, 0.5, 0.32, 0.18, 0.1, 0.06, 0.045, 0.035, 0.03];
+  const FM = LR.map((L, k) => 0.54 * L * L / AM[k]), FR = LR.map(L => L / 2);
+  const NC = LR.map((_, k) => 0.1 * (LE[k] ** -1.71 - (k < NK - 1 ? LE[k + 1] ** -1.71 : 0)));
+  const NX = LR.map((_, k) => 6 * (LE[k] ** -1.6 - (k < NK - 1 ? LE[k + 1] ** -1.6 : 0)));
+  const NX1 = NX.slice(K1).reduce((a, b) => a + b, 0);
+  const CD = 2.2, CATA = 40, LEG = {m: 850, a: 10, am: 0.01};
+
+  const lr = k => RHO[k].map(Math.log), LMIN = lr('min'), LMEAN = lr('mean'), LMAX = lr('max');
+  function rhoAt(h, ph) { const x = Math.max(0, Math.min(RHO.alts.length - 1.001, (h - 200) / 25)), i = Math.floor(x), f = x - i, g = A => A[i] * (1 - f) + A[i + 1] * f, m = g(LMEAN);
+    return Math.exp(ph >= 0 ? m + ph * (g(LMAX) - m) : m + ph * (m - g(LMIN))); }
+  const SQ = SH.map(h => Math.sqrt(MU * (RE + h + 25) * 1e3));
+  const dragCoef = ph => SH.map((h, i) => rhoAt(h + 25, ph) * CD * SQ[i] * 3.15576e7 / 1e3 / DH);
+  const solarPh = (t, on) => on ? Math.cos(2 * Math.PI * (t - 2024.8) / 11) : 0;
+
+  function rngOf(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const gauss = r => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+  function poisson(l, r) { if (l <= 0) return 0; if (l < 30) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; } return Math.max(0, Math.round(l + Math.sqrt(l) * gauss(r))); }
+
+  function kickAlt(h, dv, r) {
+    const R = (RE + h) * 1e3, vc = Math.sqrt(MU / R), cz = 2 * r() - 1, ph = 2 * Math.PI * r(), s = Math.sqrt(1 - cz * cz);
+    const vt = vc + dv * cz, vr = dv * s * Math.cos(ph), vn = dv * s * Math.sin(ph), v2 = vt * vt + vr * vr + vn * vn;
+    if (v2 >= 2 * MU / R) return 1e9;
+    const a = 1 / (2 / R - v2 / MU), hm = R * Math.sqrt(vt * vt + vn * vn), e = Math.sqrt(Math.max(0, 1 - hm * hm / (MU * a)));
+    return (a * (1 - e) + 0.25 * 2 * a * e) / 1e3 - RE;
+  }
+  function buildT(expl) {
+    const r = rngOf(expl ? 77 : 11), N = 400, T = [];
+    for (let s = 0; s < NS; s++) { T[s] = [];
+      for (let k = 0; k < NK; k++) { const chi = Math.log10(AM[k]), mu = expl ? 0.2 * chi + 1.85 : 0.9 * chi + 2.9, cnt = new Float64Array(NS + 2);
+        for (let n = 0; n < N; n++) { const h = kickAlt(SH[s] + DH * r(), 10 ** (mu + 0.4 * gauss(r)), r); cnt[h < H0 ? 0 : h >= H0 + NS * DH ? NS + 1 : 1 + Math.floor((h - H0) / DH)] += 1 / N; }
+        const list = []; cnt.forEach((f, i) => { if (f > 0) list.push(i - 1, f); }); T[s][k] = list; } }
+    return T;
+  }
+  const TC = buildT(false), TX = buildT(true);
+
+  const bump = (h, c, w) => Math.exp(-0.5 * ((h - c) / w) ** 2);
+  const W = f => SH.map(h => f(h + 25));
+  const DERW = W(m => bump(m, 850, 160) + .5 * bump(m, 1450, 120) + .2 * bump(m, 600, 100) + .15 * bump(m, 1900, 120));
+  const FRGW = W(m => bump(m, 820, 130) + .35 * bump(m, 1450, 150) + .3 * bump(m, 560, 80) + .08 * bump(m, 1150, 300));
+  const OTHW = W(m => 1.2 * bump(m, 520, 60) + bump(m, 400, 60) + .8 * bump(m, 700, 120) + .3 * bump(m, 900, 120) + .2 * bump(m, 1100, 250));
+  const SMW = W(m => bump(m, 520, 50) + .6 * bump(m, 420, 50) + .25 * bump(m, 600, 60));
+  const norm = (w, tot) => { const s = w.reduce((a, b) => a + b, 0); return w.map(x => x / s * tot); };
+
+  // ----- default operators (Dec 2026). Economics are illustrative estimates.
+  const OPS = () => [
+    {name: 'Starlink', color: '#6fd3ff', n0: 11200, sched: [[T0, 11200], [2031, 15000]], lo: 450, hi: 600, inc: 53, life: 5, pd: .99, pa: .999, mass: 800, area: 5, dragAM: .075, shield: 1, capex: 1.0, rev: 1.2, coord: .1},
+    {name: 'Starmind (FCC grant)', color: '#b98bff', n0: 0, sched: [[2029, 0], [2035.9, 1e5], [2038.9, 5e5], [2040.9, 1e6]], lo: 500, hi: 1000, inc: 53, life: 5, pd: .99, pa: .999, mass: 800, area: 5, dragAM: .075, shield: 1, capex: 4, rev: 2.5, coord: .1},
+    {name: 'Amazon Leo', color: '#ffd166', n0: 400, sched: [[T0, 400], [2030, 3236], [2034, 7736]], lo: 590, hi: 650, inc: 42, life: 7, pd: .99, pa: .999, mass: 600, area: 4, dragAM: .06, shield: 1, capex: 2, rev: .6, coord: .1},
+    {name: 'Guowang', color: '#ff7b7b', n0: 230, sched: [[T0, 230], [2027.9, 540], [2028.9, 1440], [2032, 13000]], lo: 500, hi: 1150, inc: 55, life: 7, pd: .95, pa: .99, mass: 1000, area: 6, dragAM: .05, shield: 1, capex: 2, rev: .3, coord: .2},
+    {name: 'Qianfan', color: '#ff9f5a', n0: 250, sched: [[T0, 250], [2027.9, 570], [2029.9, 8570], [2032, 15000]], lo: 1100, hi: 1200, inc: 89, life: 7, pd: .95, pa: .99, mass: 300, area: 3, dragAM: .05, shield: 1, capex: 1.5, rev: .3, coord: .2},
+    {name: 'OneWeb', color: '#7ee0b5', n0: 650, sched: [[T0, 650]], lo: 1150, hi: 1250, inc: 88, life: 7, pd: .98, pa: .999, mass: 150, area: 2, dragAM: .05, shield: 1, capex: 1.5, rev: .5, coord: .1},
+    {name: 'Other manoeuvrable', color: '#c7d0e0', n0: 2600, sched: [[T0, 2600], [2036, 4000]], lo: 0, hi: 0, wts: 'other', inc: 70, life: 8, pd: .9, pa: .999, mass: 800, area: 8, dragAM: .02, shield: 3, capex: 40, rev: 6, coord: 1},
+    {name: 'Small non-manoeuvrable', color: '#8d96a8', n0: 2000, sched: [[T0, 2000], [2036, 3000]], lo: 0, hi: 0, wts: 'small', inc: 97, life: 4, pd: .5, pa: 0, mass: 15, area: .3, dragAM: .02, shield: 0, capex: 1, rev: .3, coord: 1}];
+
+  function defaults() {
+    return {ops: OPS(), crater: 1, mult: 1, untracked: 6e5, subcm: 1e8, killL50: 6, killExp: 3, trackTo: 10, trackYear: 2035, solar: true, expl: true, fragFrag: true, opRule: true, halted: false,
+      fee: 0, feeStart: 2030, feeGrowth: 0, feeStop: 2040, respond: false, adr: 0, adrStart: 2030, adrCost: 30, discount: .05, manPer: 39000, manCost: .001, sched: []};
+  }
+  const schedAt = (sch, t) => { if (t <= sch[0][0]) return sch[0][0] <= T0 + 1e-6 ? sch[0][1] : 0; for (let i = 1; i < sch.length; i++) if (t <= sch[i][0]) { const [a, x] = sch[i - 1], [b, y] = sch[i]; return x + (y - x) * (t - a) / (b - a); } return sch[sch.length - 1][1]; };
+  const bandOf = op => op.wts === 'other' ? norm(OTHW, 1) : op.wts === 'small' ? norm(SMW, 1) : SH.map(h => op.hi > op.lo ? Math.max(0, Math.min(h + DH, op.hi) - Math.max(h, op.lo)) / (op.hi - op.lo) : 0);
+
+  const CAL = {}, YC = new Map();
+  function yk(M, mult) {  // fragments per class for released mass M; mass-capped
+    const key = M * 7 + mult; let y = YC.get(key); if (y) return y;
+    const A = M ** 0.75 * mult; y = NC.map((c, k) => FM[k] <= M / 2 ? c * A : 0);
+    const mass = y.reduce((a, n, k) => a + n * FM[k], 0); if (mass > M) y = y.map(n => n * M / mass);
+    y.t1 = y.slice(K1).reduce((a, b) => a + b, 0); if (YC.size > 20000) YC.clear(); YC.set(key, y); return y;
+  }
+
+  function create(p0, seed, opts = {}) {
+    const p = JSON.parse(JSON.stringify(Object.assign(defaults(), p0))), r = rngOf(seed || 1), det = !!opts.det, draw = l => det ? l : poisson(l, r), quiet = det || !!opts.quiet;
+    const nO = p.ops.length;
+    const st = {t: T0, A: p.ops.map(o => norm(bandOf(o), o.n0)), D: p.ops.map(() => new Float64Array(NS)), DL: norm(DERW, 3050),
+      F: new Float64Array(NS * NK * NO), opOK: p.ops.map(() => new Array(NS).fill(true)), haz: p.ops.map(() => new Float64Array(NS)),
+      resp: p.ops.map(() => 1), launched: 0, reentered: 0, escaped: 0, eventId: 0,
+      acc: {lost: new Float64Array(nO), shed: new Float64Array(nO), left: new Float64Array(nO), launched: new Float64Array(nO), man: new Float64Array(nO), lostY: new Float64Array(nO), manY: new Float64Array(nO),
+        rev: 0, capex: 0, lossCost: 0, manCost: 0, fees: 0, adrCost: 0, adrN: 0, npv: 0, feesD: 0, adrD: 0, lossD: 0}};
+    const fw = norm(FRGW, 1), sumC = (a, b) => NC.slice(a, b).reduce((x, y) => x + y, 0), cT = sumC(K10, NK), cU = sumC(K1, K10), cS = sumC(0, K1);
+    for (let s = 0; s < NS; s++) for (let k = 0; k < NK; k++)
+      st.F[(s * NK + k) * NO] = fw[s] * (k >= K10 ? 16000 * NC[k] / cT : k >= K1 ? p.untracked * NC[k] / cU : p.subcm * NC[k] / cS);
+    const bands = p.ops.map(bandOf);
+    const sim = {p, st, events: [], log: [], expRate: 0, seed, bands};
+    const logE = (kind, txt, extra) => { if (quiet) return; sim.log.push(Object.assign({t: st.t, kind, txt}, extra || {})); if (sim.log.length > 5000) sim.log.splice(0, 1500); };
+    const trackL = t => { const a = Math.min(1, Math.max(0, (t - T0) / Math.max(.1, p.trackYear - T0))); return (10 + (p.trackTo - 10) * a) / 100; };
+    const killP = (k, op) => LR[k] * 1000 < op.shield ? 0 : 1 / (1 + (p.killL50 / 100 / LR[k]) ** p.killExp);
+    sim.targetOf = (o, t) => schedAt(p.ops[o].sched, t);
+    sim.setParams = q => { const opsChanged = q.ops; Object.assign(p, JSON.parse(JSON.stringify(q))); if (opsChanged) p.ops.forEach((o, i) => { bands[i] = bandOf(o); }); };
+    sim.setOp = (i, q) => { Object.assign(p.ops[i], q); bands[i] = bandOf(p.ops[i]); };
+    sim.addOp = op => { p.ops.push(op); st.A.push(new Float64Array(NS)); st.D.push(new Float64Array(NS)); st.opOK.push(new Array(NS).fill(true)); st.haz.push(new Float64Array(NS)); st.resp.push(1);
+      for (const k of ['lost', 'shed', 'left', 'launched', 'man', 'lostY', 'manY']) { const a = new Float64Array(p.ops.length); a.set(st.acc[k]); st.acc[k] = a; } bands.push(bandOf(op)); };
+
+    function breakup(s, M, origin, label, kind, owner) {
+      const id = ++st.eventId, dep = new Float64Array(NS * 2), y = yk(M, p.mult);
+      for (let k = 0; k < NK; k++) { const n = y[k], L = TC[s][k];
+        for (let j = 0; j < L.length; j += 2) { const d = L[j], f = L[j + 1] * n;
+          if (d < 0) st.reentered += f; else if (d >= NS) st.escaped += f;
+          else { st.F[(d * NK + k) * NO + origin] += f; if (k >= K1) dep[d * 2 + (k >= K10 ? 0 : 1)] += f; } } }
+      if (owner != null && owner >= 0) st.acc.shed[owner] += y.t1;
+      const ev = {id, t: st.t, s, alt: SH[s] + 25, M, kind, label, dep, inc: 30 + 70 * r(), raan: 360 * r(), u: 360 * r()};
+      sim.events.push(ev); if (sim.events.length > 300) sim.events.shift(); return ev;
+    }
+    sim.trigger = label => {
+      let tot = 0; const w = []; for (let o = 0; o < p.ops.length; o++) for (let s = 0; s < NS; s++) { w.push(st.A[o][s]); tot += st.A[o][s]; }
+      if (tot < 1) return null; let x = r() * tot, i = 0; while (x > w[i] && i < w.length - 1) x -= w[i++];
+      const o = Math.floor(i / NS), s = i % NS; st.A[o][s] = Math.max(0, st.A[o][s] - 1);
+      const ev = breakup(s, p.ops[o].mass, 1, label, 'manual', o); logE('manual', `${label}: a ${p.ops[o].name} satellite at ${SH[s] + 25} km`, {ev: ev.id}); return ev;
+    };
+
+    function step(dt) {
+      const t = st.t, DC = dragCoef(solarPh(t, p.solar)), thr = trackL(t), nO = p.ops.length, A = st.acc;
+      const trk = k => LE[k] >= thr - 1e-9;
+      const disc = (1 + p.discount) ** -(t - T0);
+      for (const e of p.sched) if (!e.done && t >= e.t) { e.done = true; const s = Math.floor((e.alt - H0) / DH); st.DL[s] = Math.max(0, st.DL[s] - 1);
+        const ev = breakup(s, e.M, 1, e.label, 'sched', -1); logE('break', `${e.label} at ${e.alt} km`, {ev: ev.id}); }
+      // operator response to fees and risk
+      const fee = t >= p.feeStart ? p.fee * (1 + p.feeGrowth) ** (Math.min(t, Math.max(p.feeStart, p.feeStop)) - p.feeStart) : 0;
+      for (let o = 0; o < nO; o++) { const op = p.ops[o];
+        if (p.respond) { let hz = 0, nb = 0; for (let s = 0; s < NS; s++) if (bands[o][s] > 0) { hz += st.haz[o][s] * bands[o][s]; nb += bands[o][s]; }
+          const margin = op.rev - op.capex / op.life, cost = fee / 1e6 + (nb ? hz / nb : 0) * op.capex, want = margin > 0 ? Math.max(0, Math.min(1, (margin - cost) / margin)) : 0;
+          st.resp[o] += (want - st.resp[o]) * Math.min(1, dt); } else st.resp[o] = 1; }
+      // retirement and launches
+      for (let o = 0; o < nO; o++) { const op = p.ops[o], tg = sim.targetOf(o, t) * st.resp[o];
+        for (let s = 0; s < NS; s++) { const a = st.A[o][s]; if (a > 0) { const ret = a * dt / op.life; st.A[o][s] -= ret; st.D[o][s] += ret * (1 - op.pd); A.left[o] += ret * (1 - op.pd); }
+          if (!p.halted && st.opOK[o][s]) { const add = Math.max(0, tg * bands[o][s] - st.A[o][s]); if (add > 0) { st.A[o][s] += add; st.launched += add; A.launched[o] += add; A.capex += add * op.capex; A.npv -= add * op.capex * disc; } } } }
+      // intact object list
+      const I = [];
+      for (let o = 0; o < nO; o++) { const op = p.ops[o], rad = Math.sqrt(op.area / Math.PI); I.push({N: st.A[o], m: op.mass, rad, act: true, o, op}, {N: st.D[o], m: op.mass, rad, act: false, o, op}); }
+      I.push({N: st.DL, m: LEG.m, rad: Math.sqrt(LEG.a / Math.PI), act: false, o: -1});
+      const nI = I.length, prod = new Float64Array(NS * NO * NK);
+      const addY = (s, o, n, y) => { if (n <= 0) return; const b = (s * NO + o) * NK; for (let k = 0; k < NK; k++) prod[b + k] += n * y[k]; };
+      const addP = (s, o, n, M) => addY(s, o, n, yk(M, p.mult));
+      const SIG = I.map(T => FR.map(f => Math.PI * ((T.rad + f) * 1e-3) ** 2)), CAT = I.map(T => FM.map(m => m / T.m * 5e4 > CATA)), YCAT = I.map(T => FM.map(m => yk(T.m + m, p.mult)));
+      const PS = I.map(X => I.map(Y => { const d = (X.rad + Y.rad) * 1e-3; return Math.PI * d * d; }));
+      const KP = I.map(T => T.op ? LR.map((_, k) => killP(k, T.op)) : null);
+      let bR = 0, bRc = 0, pNoAct = 0, pAll = 0, evN = 0, agg = 0, killsAll = 0;
+      const kills = new Float64Array(nO * NS), dI = new Float64Array(nI), dF = new Float64Array(NK * NO), Fk = new Float64Array(NK);
+      for (let s = 0; s < NS; s++) {
+        const KV = KYR / VOL[s]; dI.fill(0); dF.fill(0); Fk.fill(0); for (let k = 0; k < NK; k++) for (let o = 0; o < NO; o++) Fk[k] += st.F[(s * NK + k) * NO + o];
+        // intact–intact
+        for (let a = 0; a < nI; a++) { const X = I[a], Na = X.N[s]; if (Na < 1e-9) continue;
+          for (let b = a; b < nI; b++) { const Y = I[b], Nb = Y.N[s]; if (Nb < 1e-9) continue;
+            const sig = PS[a][b];
+            let av = (X.act ? 1 - X.op.pa : 1) * (Y.act ? 1 - Y.op.pa : 1); if (X.act && Y.act && X.o === Y.o) av *= X.op.coord;
+            const lam = (a === b ? Na * Na / 2 : Na * Nb) * sig * KV * av; if (lam <= 0) continue;
+            const M = X.m + Y.m, y1 = yk(M, p.mult).t1; bR += lam; pAll += lam * y1; if (!X.act && !Y.act) pNoAct += lam * y1;
+            if (X.act) kills[X.o * NS + s] += lam; if (Y.act) kills[Y.o * NS + s] += lam;
+            let n = Math.min(draw(lam * dt), a === b ? (Na - dI[a]) / 2 : Math.min(Na - dI[a], Nb - dI[b])); if (n <= 0) continue;
+            dI[a] += n; dI[b] += n; if (X.act) A.lost[X.o] += n; if (Y.act) A.lost[Y.o] += n;
+            if (X.o >= 0) A.shed[X.o] += n * y1 / 2; if (Y.o >= 0) A.shed[Y.o] += n * y1 / 2;
+            if (quiet || evN + n > 4) { addP(s, 1, n, M); agg += n; }
+            else for (let i = 0; i < Math.round(n); i++) { evN++; const nm = Z => Z.o < 0 ? 'an old dead object' : `${Z.act ? 'a working' : 'a dead'} ${Z.op.name} satellite`;
+              const ev = breakup(s, M, 1, 'collision', 'coll', null); logE('coll', `Collision: ${nm(X)} and ${nm(Y)} at ${SH[s] + 25} km`, {ev: ev.id}); } } }
+        // fragments on intact objects (one draw per class and target, split by origin share)
+        for (let k = 0; k < NK; k++) { const Ftot = Fk[k]; if (Ftot < 1e-9) continue; const tk = trk(k), sh0 = st.F[(s * NK + k) * NO] / Ftot;
+          const Mej = FM[k] * 100 * p.crater, yC = Mej > 0 ? yk(Mej, p.mult) : null, y1C = yC ? yC.t1 : 0;
+          for (let ti = 0; ti < nI; ti++) { const T = I[ti], Nt = T.N[s]; if (Nt < 1e-9) continue;
+            const lam = Ftot * Nt * SIG[ti][k] * KV * ((T.act && tk) ? 1 - T.op.pa : 1);
+            if (CAT[ti][k]) { const yy = YCAT[ti][k], y1 = yy.t1; bR += lam; bRc += lam * (1 - sh0); pAll += lam * y1; if (!T.act) pNoAct += lam * y1; if (T.act) kills[T.o * NS + s] += lam;
+              const n = Math.min(draw(lam * dt), Nt - dI[ti], Ftot); if (n <= 0) continue;
+              dI[ti] += n; for (let o = 0; o < NO; o++) dF[k * NO + o] += n * st.F[(s * NK + k) * NO + o] / Ftot; if (T.act) A.lost[T.o] += n; if (T.o >= 0) A.shed[T.o] += n * y1;
+              if (quiet || evN + n > 4) { addY(s, 1, n * sh0, yy); addY(s, 2, n * (1 - sh0), yy); agg += n; }
+              else for (let i = 0; i < n; i++) { evN++; const fromColl = r() > sh0, ev = breakup(s, T.m + FM[k], fromColl ? 2 : 1, 'fragment strike', 'frag', null);
+                logE('coll', `Breakup: a ${(LR[k] * 100).toFixed(0)} cm fragment${fromColl ? ' from an earlier collision' : ''} destroyed ${T.o < 0 ? 'an old dead object' : `${T.act ? 'a working' : 'a dead'} ${T.op.name} satellite`} at ${SH[s] + 25} km`, {ev: ev.id}); } }
+            else { pAll += lam * y1C; if (!T.act) pNoAct += lam * y1C;
+              const kp = T.act ? KP[ti][k] : 0; if (T.act) kills[T.o * NS + s] += lam * kp;
+              const n = Math.min(draw(lam * dt), Ftot, Mej > 0 ? Math.max(0, Nt - dI[ti]) * T.m / Mej : Infinity); if (n <= 0) continue;
+              for (let o = 0; o < NO; o++) dF[k * NO + o] += n * st.F[(s * NK + k) * NO + o] / Ftot;
+              if (yC) { addY(s, 1, n * sh0, yC); addY(s, 2, n * (1 - sh0), yC); if (T.o >= 0) A.shed[T.o] += n * y1C; }
+              const ero = Math.min(Math.max(0, Nt - dI[ti]), n * Mej / T.m); dI[ti] += ero;
+              if (T.act && kp > 0) { const kk = Math.min(Math.max(0, Nt - dI[ti]), n * kp); if (kk > 0) { T.N[s] -= kk; I[ti + 1].N[s] += kk; A.lost[T.o] += kk; } } } } }
+        // fragments on large fragments
+        if (p.fragFrag) for (let kt = K10; kt < NK; kt++) { if (Fk[kt] < 1e-9) continue;
+          for (let ki = 0; ki < NK; ki++) { if (Fk[ki] < 1e-9) continue;
+            const sig = Math.PI * ((FR[ki] + FR[kt]) * 1e-3) ** 2, lam = (ki === kt ? Fk[ki] * Fk[kt] / 2 : Fk[ki] * Fk[kt]) * sig * KV; if (lam <= 0) continue;
+            const cat = FM[ki] / FM[kt] * 5e4 > CATA, M = cat ? FM[ki] + FM[kt] : FM[ki] * 100 * p.crater; if (M <= 0) continue;
+            const y1 = yk(M, p.mult).t1; pNoAct += lam * y1; pAll += lam * y1;
+            const n = Math.min(draw(lam * dt), Fk[ki] * .5, cat ? Fk[kt] * .5 : Fk[kt] * FM[kt] / M); if (n <= 0) continue;
+            const anyColl = (st.F[(s * NK + ki) * NO + 1] + st.F[(s * NK + ki) * NO + 2] + st.F[(s * NK + kt) * NO + 1] + st.F[(s * NK + kt) * NO + 2]) > 0.5 * (Fk[ki] + Fk[kt]);
+            addP(s, anyColl ? 2 : 1, n, M);
+            for (let o = 0; o < NO; o++) { const fi = st.F[(s * NK + ki) * NO + o] / Fk[ki], ft = st.F[(s * NK + kt) * NO + o] / Fk[kt];
+              dF[ki * NO + o] += n * fi; dF[kt * NO + o] += (cat ? n : n * M / FM[kt]) * ft; } } }
+        for (let a = 0; a < nI; a++) I[a].N[s] = Math.max(0, I[a].N[s] - dI[a]);
+        for (let j = 0; j < NK * NO; j++) st.F[s * NK * NO + j] = Math.max(0, st.F[s * NK * NO + j] - dF[j]);
+        // hazard on one new satellite of each operator here, and avoidance manoeuvres
+        for (let o = 0; o < nO; o++) { const op = p.ops[o], ti0 = 2 * o, ra = I[ti0].rad; let hz = 0, avoided = 0;
+          for (let k = 0; k < NK; k++) { if (Fk[k] < 1e-9) continue; const sg = Fk[k] * SIG[ti0][k] * KV, tk = trk(k);
+            hz += sg * (tk ? 1 - op.pa : 1) * (CAT[ti0][k] ? 1 : KP[ti0][k]); if (tk) avoided += sg * op.pa; }
+          for (let tj = 0; tj < nI; tj++) { const T = I[tj], Nt = T.N[s]; if (Nt < 1e-9) continue; const sg = Nt * PS[ti0][tj] * KV; let av = (1 - op.pa) * (T.act ? 1 - T.op.pa : 1); if (T.act && T.o === o) av *= op.coord; hz += sg * av; avoided += sg * op.pa; }
+          st.haz[o][s] = hz; const man = Math.min(avoided * p.manPer, 365) * st.A[o][s] * dt; A.man[o] += man; A.manY[o] += man; A.manCost += man * p.manCost; A.npv -= man * p.manCost * disc; }
+      }
+      for (let o = 0; o < nO; o++) for (let s = 0; s < NS; s++) killsAll += kills[o * NS + s];
+      if (!det && agg > 0) { st.agg = (st.agg || 0) + agg; if (t - (st.aggT || 0) >= 0.25) { logE('coll', `${Math.round(st.agg).toLocaleString('en-GB')} more breakups since ${(st.aggT || t).toFixed(1)}, too many to list one by one`); st.agg = 0; st.aggT = t; } }
+      // explosions of old hardware
+      if (p.expl && sim.expRate > 0) for (let s = 0; s < NS; s++) { const n = Math.min(draw(sim.expRate * st.DL[s] * dt), st.DL[s]); if (n <= 0) continue; st.DL[s] -= n;
+        for (let k = 0; k < NK; k++) { const L = TX[s][k], c = n * NX[k] * p.mult; for (let j = 0; j < L.length; j += 2) { const d = L[j]; if (d >= 0 && d < NS) st.F[(d * NK + k) * NO] += c * L[j + 1]; } }
+        if (!det && n >= 1) logE('expl', `Old rocket body or dead satellite exploded at ${SH[s] + 25} km`); }
+      // active debris removal
+      if (p.adr > 0 && t >= p.adrStart) { let want = p.adr * dt; const score = SH.map((_, s) => { let d = st.DL[s]; for (let o = 0; o < nO; o++) d += st.D[o][s]; let f = 0; for (let k = K1; k < NK; k++) for (let o = 0; o < NO; o++) f += st.F[(s * NK + k) * NO + o]; return d * (f + d) / VOL[s]; });
+        const tot = score.reduce((a, b) => a + b, 0); if (tot > 0) for (let s = 0; s < NS; s++) { let take = want * score[s] / tot;
+          const fromL = Math.min(st.DL[s], take); st.DL[s] -= fromL; take -= fromL; for (let o = 0; o < nO && take > 0; o++) { const x = Math.min(st.D[o][s], take); st.D[o][s] -= x; take -= x; }
+          const done = want * score[s] / tot - take; A.adrN += done; A.adrCost += done * p.adrCost; A.adrD += done * p.adrCost * disc; A.npv -= done * p.adrCost * disc; } }
+      // distribute fragments
+      for (let s = 0; s < NS; s++) for (let o = 1; o < NO; o++) for (let k = 0; k < NK; k++) { const n = prod[(s * NO + o) * NK + k]; if (!n) continue; const L = TC[s][k];
+        for (let j = 0; j < L.length; j += 2) { const d = L[j], f = n * L[j + 1]; if (d < 0) st.reentered += f; else if (d >= NS) st.escaped += f; else st.F[(d * NK + k) * NO + o] += f; } }
+      // drag
+      let fragOut = 0;
+      const sweep = (arr, idx, am, isF) => { let c = 0; for (let s = NS - 1; s >= 0; s--) { const rr = DC[s] * am, k0 = Math.exp(-rr * dt), cs = c * Math.exp(-rr * dt / 2), i = idx(s), x = arr[i]; arr[i] = x * k0 + cs; c = x * (1 - k0) + (c - cs); } st.reentered += c; if (isF) fragOut += c; };
+      for (let k = 0; k < NK; k++) for (let o = 0; o < NO; o++) sweep(st.F, s => (s * NK + k) * NO + o, AM[k], k >= K1);
+      sweep(st.DL, s => s, LEG.am); for (let o = 0; o < nO; o++) sweep(st.D[o], s => s, p.ops[o].dragAM);
+      // economics: revenue, fees, losses
+      for (let o = 0; o < nO; o++) { const op = p.ops[o]; let act = 0; for (let s = 0; s < NS; s++) act += st.A[o][s];
+        A.rev += act * op.rev * dt; A.npv += act * op.rev * dt * disc; A.fees += act * fee / 1e6 * dt; A.feesD += act * fee / 1e6 * dt * disc; }
+      for (let o = 0; o < nO; o++) { const l = A.lost[o] - (st.lostPrev ? st.lostPrev[o] : 0); A.lostY[o] += l; A.lossCost += l * p.ops[o].capex; A.lossD += l * p.ops[o].capex * disc; }
+      st.lostPrev = Float64Array.from(A.lost);
+      // operator stop rule
+      for (let o = 0; o < nO; o++) for (let s = 0; s < NS; s++) { const lr = 1 - Math.exp(-st.haz[o][s]);
+        if (p.opRule) { if (st.opOK[o][s] && lr > .5 && bands[o][s] > 0) { st.opOK[o][s] = false; logE('op', `${p.ops[o].name} stops launching into ${SH[s]}–${SH[s] + DH} km`); }
+          else if (!st.opOK[o][s] && lr < .2) { st.opOK[o][s] = true; logE('op', `${p.ops[o].name} resumes launches at ${SH[s]}–${SH[s] + DH} km`); } } else st.opOK[o][s] = true; }
+      let F1 = 0; for (let s = 0; s < NS; s++) for (let k = K1; k < NK; k++) for (let o = 0; o < NO; o++) F1 += st.F[(s * NK + k) * NO + o];
+      st.rates = {bR, bRc, pNoAct, pAll, fragOut: fragOut / dt, F1, kills: killsAll, fee};
+      st.t += dt;
+    }
+
+    function totals() {
+      let act = 0, der = 0, DL = 0, trk = 0, un = 0, sub = 0, tgt = 0; const org = [0, 0, 0], perOp = [];
+      for (let o = 0; o < p.ops.length; o++) { let a = 0, d = 0; for (let s = 0; s < NS; s++) { a += st.A[o][s]; d += st.D[o][s]; } act += a; der += d;
+        const tg = sim.targetOf(o, st.t) * st.resp[o]; tgt += tg; perOp.push({a, d, tg, resp: st.resp[o]}); }
+      for (let s = 0; s < NS; s++) { DL += st.DL[s]; for (let k = 0; k < NK; k++) for (let o = 0; o < NO; o++) { const v = st.F[(s * NK + k) * NO + o]; if (k >= K1) org[o] += v; if (k >= K10) trk += v; else if (k >= K1) un += v; else sub += v; } }
+      der += DL; const R = st.rates || {bR: 0, bRc: 0, pNoAct: 0, pAll: 0, fragOut: 0, F1: trk + un, kills: 0, fee: 0};
+      const gNo = (R.pNoAct - R.fragOut) / Math.max(1, R.F1), gAll = (R.pAll - R.fragOut) / Math.max(1, R.F1);
+      return {t: st.t, act, der, DL, trk, un, sub, frag: trk + un, total: act + der + trk + un, org, perOp, target: tgt, fleet: tgt > 1000 ? act / tgt : 1,
+        bR: R.bR, bRc: R.bRc, kills: R.kills, fee: R.fee, dblNo: gNo > 0 ? Math.LN2 / gNo : Infinity, dblAll: gAll > 0 ? Math.LN2 / gAll : Infinity, track: trackL(st.t)};
+    }
+    function successors() {
+      const DC = dragCoef(solarPh(st.t, p.solar)), out = new Float64Array(NS), w1 = NC.slice(K1).reduce((a, b) => a + b, 0), thr = trackL(st.t);
+      const I = []; p.ops.forEach((op, o) => { const rad = Math.sqrt(op.area / Math.PI); I.push({N: st.A[o], m: op.mass, rad, act: true, op}, {N: st.D[o], m: op.mass, rad, act: false, op}); });
+      I.push({N: st.DL, m: LEG.m, rad: Math.sqrt(LEG.a / Math.PI), act: false});
+      for (let k = K1; k < NK; k++) { let cum = 0; const tk = LE[k] >= thr - 1e-9;
+        for (let s = 0; s < NS; s++) { let rate = 0; const KV = KYR / VOL[s];
+          for (const T of I) { const Nt = T.N[s]; if (Nt < 1e-9) continue; const sig = Math.PI * ((T.rad + FR[k]) * 1e-3) ** 2, av = (T.act && tk) ? 1 - T.op.pa : 1, cat = FM[k] / T.m * 5e4 > CATA;
+            rate += Nt * sig * KV * av * (cat ? yk(T.m + FM[k], p.mult).t1 : p.crater > 0 ? yk(FM[k] * 100 * p.crater, p.mult).t1 : 0); }
+          cum += rate / (DC[s] * AM[k]); out[s] += NC[k] / w1 * cum; } }
+      return Array.from(out);
+    }
+    function shells() {
+      return SH.map((h, s) => { let trk = 0, un = 0, sub = 0, act = 0, der = st.DL[s]; const actOp = [];
+        for (let o = 0; o < p.ops.length; o++) { act += st.A[o][s]; der += st.D[o][s]; actOp.push(st.A[o][s]); }
+        for (let k = 0; k < NK; k++) for (let o = 0; o < NO; o++) { const v = st.F[(s * NK + k) * NO + o]; if (k >= K10) trk += v; else if (k >= K1) un += v; else sub += v; }
+        let loss = 0, n = 0; for (let o = 0; o < p.ops.length; o++) if (st.A[o][s] > 1) { loss += st.haz[o][s] * st.A[o][s]; n += st.A[o][s]; }
+        return {h, act, actOp, der, trk, un, sub, loss: n ? 1 - Math.exp(-loss / n) : 0, open: p.ops.every((_, o) => st.opOK[o][s] || bands[o][s] === 0), vol: VOL[s]}; });
+    }
+    if (p.expl && !opts.noCal) {
+      const key = [p.untracked, p.crater, p.mult, p.solar, p.fragFrag].join('|');
+      if (CAL[key] == null) { const f = rate => { const q = JSON.parse(JSON.stringify(p)); q.ops.forEach(o => { o.sched = [[T0, o.n0]]; }); q.sched = [];
+          const pr = create(q, 1, {det: true, noCal: true}); pr.expRate = rate; const f0 = pr.totals().frag; for (let i = 0; i < 20; i++) pr.step(2); return pr.totals().frag - f0; };
+        let lo = 0, hi = 0.02; if (f(0) >= 0) hi = 0; else for (let i = 0; i < 13; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
+        CAL[key] = (lo + hi) / 2; }
+      sim.expRate = CAL[key];
+    }
+    Object.assign(sim, {step, totals, successors, shells});
+    return sim;
+  }
+  return {create, defaults, OPS, SH, NS, NK, DH, H0, RE, MU, VOL, T0, AM, FM, LR, LE, K1, K10, rhoAt, schedAt};
+})();
+</script>
+<script id="workerSrc" type="text/plain">
+const sampleP = (p, r) => {
+  const lu = (a, b) => Math.exp(Math.log(a) + r() * (Math.log(b) - Math.log(a))), u = (a, b) => a + r() * (b - a);
+  p.untracked = lu(4e5, 1.5e6); p.subcm = lu(5e7, 2.3e8); p.mult = lu(.7, 3); p.crater = u(.5, 1.5); p.killL50 = u(3, 10);
+  p.ops.forEach(o => { o.pd = Math.max(0, 1 - (1 - o.pd) * lu(.5, 2)); o.pa = Math.max(0, 1 - (1 - o.pa) * lu(.3, 3)); });
+  return p;
+};
+function runOne(p, seed, years, dt, det) {
+  const m = Model.create(p, seed, {quiet: true, det}), out = {t: [], frag: [], act: [], bR: [], npv: [], lost: [], ss: null, ks: null, fh: null, adr: 0, fees: 0};
+  const end = Model.T0 + years; let nextRec = Math.floor(Model.T0) + 1;
+  while (m.st.t < end - 1e-9) { m.step(dt); const T = m.totals();
+    if (out.ss == null && T.dblNo < 25) out.ss = T.t; if (out.ks == null && T.bR >= 1 && T.bRc / T.bR > .5) out.ks = T.t; if (out.fh == null && T.target > 1000 && T.fleet < .5) out.fh = T.t;
+    if (m.st.t >= nextRec - 1e-9) { out.t.push(nextRec); out.frag.push(T.frag); out.act.push(T.act); out.bR.push(T.bR); out.npv.push(m.st.acc.npv / 1000); out.lost.push(m.st.acc.lost.reduce((a, b) => a + b, 0)); nextRec++; } }
+  out.adr = m.st.acc.adrD / 1000; out.fees = m.st.acc.feesD / 1000; return out;
+}
+let stop = false;
+onmessage = e => { const d = e.data;
+  if (d.type === 'stop') { stop = true; return; }
+  stop = false;
+  if (d.type === 'ens') { const res = []; let i = 0;
+    const next = () => { if (stop) return postMessage({type: 'stopped', id: d.id});
+      if (i >= d.n) return postMessage({type: 'done', id: d.id, res});
+      const r = (s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; })(d.seed0 + i * 7919);
+      const p = JSON.parse(JSON.stringify(d.p)); if (d.unc) sampleP(p, r);
+      res.push(runOne(p, d.seed0 + i * 31 + 1, d.years, d.dt, false)); i++; postMessage({type: 'prog', id: d.id, done: i, n: d.n}); setTimeout(next, 0); };
+    next(); }
+  if (d.type === 'torn') { const out = []; let i = 0;
+    const metric = o => { const at = y => { const j = o.t.indexOf(y); return j < 0 ? o[d.key][o[d.key].length - 1] : o[d.key][j]; };
+      if (d.metric === 'ks') return o.ks == null ? Model.T0 + d.years : o.ks;
+      if (d.metric === 'frag2060') { const j = o.t.indexOf(2060); return o.frag[j]; } if (d.metric === 'act2060') { const j = o.t.indexOf(2060); return o.act[j]; }
+      if (d.metric === 'lost2060') { const j = o.t.indexOf(2060); return o.lost[j]; } if (d.metric === 'npv') { const j = o.t.indexOf(2076); return o.npv[j]; } };
+    const base = metric(runOne(JSON.parse(JSON.stringify(d.p)), 1, d.years, d.dt, true));
+    const next = () => { if (stop) return postMessage({type: 'stopped', id: d.id});
+      if (i >= d.vars.length) return postMessage({type: 'done', id: d.id, base, res: out});
+      const v = d.vars[i], lo = metric(runOne(v.lo, 1, d.years, d.dt, true)), hi = metric(runOne(v.hi, 1, d.years, d.dt, true));
+      out.push({name: v.name, lo, hi, ll: v.ll, hl: v.hl}); i++; postMessage({type: 'prog', id: d.id, done: i, n: d.vars.length}); setTimeout(next, 0); };
+    next(); }
+};
+</script>
+<script>const LAND=[[-59.5,-80,-60,-80.5,-60,-81,-62.5,-81,-64.5,-81,-65.5,-80.5,-66.5,-80.5,-64,-80.5,-62,-80.5,-61,-80,-60.5,-79.5,-59.5,-80],[-159,-79.5,-161,-79.5,-162.5,-79.5,-163,-79,-163.5,-78.5,-163,-78,-161,-78.5,-160,-78.5,-159.5,-79,-159,-79.5],[-45,-78,-44,-78.5,-43.5,-79,-43.5,-79.5,-43.5,-80,-45,-80.5,-46.5,-80.5,-48.5,-81,-50.5,-81,-53,-81,-54,-80.5,-54,-80,-52,-80,-51,-79.5,-50.5,-79,-50,-79,-49.5,-78.5,-48.5,-78,-48,-78,-46.5,-78,-45,-78],[-121,-73.5,-120,-73.5,-118.5,-73.5,-119.5,-74,-120,-74,-121.5,-74,-122.5,-73.5,-121,-73.5],[-125.5,-73.5,-124,-74,-124.5,-74,-126,-73.5,-127.5,-73.5,-126.5,-73,-125.5,-73.5],[-99,-72,-98,-72,-97,-72,-96,-72.5,-97,-72.5,-98,-72.5,-99.5,-72.5,-101,-72.5,-102,-72.5,-102.5,-72,-101.5,-71.5,-100.5,-72,-99,-72],[-68.5,-71,-68.5,-71.5,-68.5,-72,-69,-72,-70,-72.5,-71,-72.5,-72.5,-72.5,-72,-72,-73,-72,-74,-72.5,-75,-72,-75,-71.5,-74,-71.5,-73,-71,-72,-71,-72,-70.5,-71.5,-70.5,-71.5,-69.5,-71,-69,-70.5,-69,-69.5,-69.5,-69,-70,-68.5,-70.5,-68.5,-71],[-180,-84.5,-179,-84,-177.5,-84.5,-177,-84.5,-176.5,-84,-176,-84,-174.5,-84.5,-173,-84,-170,-84,-169,-84,-168.5,-84,-167,-84.5,-164,-85,-162,-85,-158,-85.5,-155,-85,-151,-85.5,-148.5,-85.5,-146,-85.5,-143,-85,-143,-84.5,-147,-84.5,-150,-84.5,-151,-84,-153.5,-83.5,-153.5,-83,-153,-83,-152.5,-82.5,-153,-82,-154.5,-82,-155.5,-81.5,-157,-81,-154.5,-81,-152,-81,-150.5,-81.5,-149,-81,-147,-80.5,-146.5,-80.5,-147,-80,-148,-79.5,-149.5,-79.5,-151.5,-79.5,-153.5,-79,-155.5,-79,-156,-78.5,-157.5,-78.5,-158,-78,-158.5,-77,-158,-77,-157,-77.5,-155.5,-77,-153.5,-77,-153,-77.5,-151.5,-77.5,-150,-77,-148.5,-77,-147.5,-76.5,-146,-76.5,-146,-76,-146.5,-75.5,-146,-75.5,-145,-75,-144.5,-75.5,-143,-75.5,-141.5,-75,-140,-75,-139,-75,-137.5,-74.5,-136.5,-74.5,-135,-74.5,-134.5,-74.5,-133.5,-74.5,-132.5,-74.5,-131,-74.5,-129.5,-74.5,-128,-74.5,-127,-74.5,-125.5,-74.5,-124,-74.5,-122.5,-74.5,-121,-74.5,-119.5,-74.5,-118.5,-74,-117.5,-74,-116,-74,-115,-74,-114,-73.5,-113.5,-74,-113,-74.5,-112.5,-74.5,-111.5,-74.5,-110,-75,-108.5,-75,-107.5,-75,-106,-75,-105,-75,-103.5,-75,-102,-75,-100.5,-75.5,-100,-75,-101,-74.5,-101.5,-74,-102.5,-74,-103,-73.5,-103.5,-73.5,-103.5,-72.5,-103,-73,-101.5,-73,-100.5,-73,-99,-73,-98,-73,-97.5,-73.5,-96.5,-73.5,-95,-73.5,-93.5,-73.5,-92.5,-73,-91.5,-73.5,-90,-73.5,-89,-72.5,-88.5,-73,-87.5,-73,-86,-73,-85,-73.5,-84,-73.5,-82.5,-73.5,-81.5,-74,-80.5,-73.5,-80.5,-73,-79.5,-73.5,-78,-73.5,-77,-73.5,-76,-74,-75,-74,-74,-73.5,-73,-73.5,-71.5,-73.5,-70,-73,-69,-73,-68,-73,-67.5,-72.5,-67,-72,-67.5,-71.5,-67.5,-71,-68,-71,-68,-70.5,-68.5,-70,-68.5,-69.5,-68,-69,-67.5,-68.5,-67.5,-68,-67.5,-67.5,-67.5,-67,-66.5,-66.5,-66,-66,-65.5,-66,-64.5,-65.5,-64,-65,-63.5,-65,-63,-64.5,-62,-64.5,-61.5,-64.5,-60.5,-64,-60,-64,-59,-63.5,-58.5,-63.5,-58,-63.5,-57,-63.5,-57.5,-64,-58.5,-64,-59,-64.5,-60,-64,-60.5,-64.5,-61.5,-64.5,-62,-65,-62.5,-65,-62.5,-65.5,-62.5,-66,-62,-66,-63,-66.5,-63.5,-66.5,-64.5,-67,-65,-67,-65.5,-67.5,-65.5,-68,-65.5,-68.5,-65,-68.5,-64,-69,-63,-69,-63,-69.5,-62.5,-70,-62.5,-70.5,-62,-70.5,-61.5,-71,-61.5,-72,-61,-72.5,-61,-73,-60.5,-73,-61,-73.5,-61.5,-74,-62,-74.5,-63.5,-74.5,-63.5,-75,-64.5,-75.5,-66,-75.5,-67,-76,-68.5,-76,-70,-76,-70.5,-76.5,-72,-76.5,-74,-76.5,-75.5,-76.5,-77,-76.5,-77,-77,-75.5,-77.5,-74.5,-77.5,-73.5,-78,-75,-78,-76.5,-78,-78,-78.5,-78,-79,-77,-79.5,-76.5,-80,-75.5,-80.5,-73,-80.5,-71.5,-80.5,-70,-81,-68,-81.5,-65.5,-81.5,-63.5,-81.5,-61.5,-82,-59.5,-82.5,-58.5,-83,-58,-83,-57,-83,-55.5,-82.5,-53.5,-82.5,-51.5,-82,-50,-81.5,-47.5,-81.5,-45,-82,-43,-82,-42,-81.5,-41,-81.5,-38,-81.5,-36.5,-81,-34.5,-81,-32.5,-81,-30,-80.5,-28.5,-80.5,-29.5,-80,-29.5,-79.5,-31.5,-79.5,-33.5,-79.5,-35.5,-79.5,-36,-79,-36,-78.5,-35.5,-78,-34,-78,-32,-77.5,-31,-77.5,-30,-77,-29,-76.5,-27.5,-76.5,-26,-76.5,-25.5,-76.5,-24,-76,-22.5,-76,-21,-76,-20,-75.5,-19,-75.5,-17.5,-75,-16.5,-75,-15.5,-74.5,-15.5,-74,-16.5,-74,-16,-73.5,-15.5,-73,-14.5,-73,-13.5,-72.5,-12.5,-72.5,-11.5,-72,-11,-71.5,-10.5,-71.5,-9,-71.5,-8.5,-71.5,-7.5,-71.5,-7,-71,-6,-71,-5.5,-71.5,-4.5,-71.5,-3,-71.5,-2,-71,-0.5,-71,0,-71.5,1,-71.5,2,-71,3,-71,4,-71,5,-70.5,6.5,-70.5,7,-70,7.5,-70,8.5,-70,9.5,-70,10.5,-70.5,11,-71,12,-70.5,12.5,-70,13.5,-70,14.5,-70,15,-70.5,16,-70,17,-70,18,-70,19.5,-70,20.5,-70,21.5,-70,22,-70.5,22.5,-70.5,23.5,-70.5,25,-70.5,26,-70.5,27,-70.5,28,-70.5,29,-70,30,-70,31,-70,32,-69.5,33,-69.5,33.5,-69,34,-68.5,35,-68.5,35.5,-69,36,-69,37,-69,38,-69.5,38.5,-70,39.5,-69.5,40,-69,41,-69,42,-68.5,43,-68.5,44,-68.5,45,-68,45.5,-68,46.5,-67.5,47.5,-67.5,48.5,-67.5,49,-67,50,-67,51,-67,51,-66.5,52,-66,52.5,-66,53.5,-66,54.5,-66,55.5,-66,56.5,-66,57,-66,57.5,-66.5,58,-67,58.5,-67.5,60,-67.5,60.5,-67.5,61.5,-68,62.5,-68,63,-68,64,-67.5,65,-67.5,66,-67.5,67,-68,68,-68,69,-68,69.5,-69,69.5,-69.5,68.5,-70,68,-70.5,69,-70.5,69,-71,68.5,-71.5,68,-72,68.5,-72,70,-72.5,71,-72,71.5,-71.5,72,-71.5,72.5,-71,73,-70.5,73.5,-70.5,74,-70,74.5,-70,75.5,-69.5,76.5,-69.5,77.5,-69.5,78,-69,78.5,-68.5,79,-68.5,80,-68,81,-68,81.5,-67.5,82,-67.5,83,-67,84,-67.5,84.5,-67,85.5,-67,87,-67,87.5,-67,88,-66,88.5,-66.5,89,-67,89.5,-67,90.5,-67,91.5,-67,92.5,-67,93.5,-67,94,-67,95,-67,96,-67.5,96.5,-67,98,-67,98.5,-67,99.5,-67,100.5,-67,101,-66.5,101.5,-66.5,103,-65.5,103.5,-65.5,104,-66,105,-66.5,106,-67,107,-67,108,-67,109,-67,110,-66.5,111,-66.5,111.5,-66,113,-66,113.5,-66,114.5,-66,115,-66.5,115.5,-66.5,116.5,-66.5,117.5,-67,118.5,-67,120,-67.5,121,-67,121.5,-67,122.5,-66.5,123,-66.5,124,-66.5,125,-66.5,126,-66.5,127,-66.5,128,-66.5,129,-67,129.5,-66.5,131,-66.5,132,-66.5,133,-66.5,134,-66.5,135,-66,135,-65.5,135.5,-65.5,136,-66,136,-66.5,136.5,-67,137.5,-67,138.5,-67,140,-67,141,-67,142,-67,143,-67,144.5,-67,145.5,-67,146,-67,146,-67.5,146.5,-68,147.5,-68,149,-68.5,150,-68.5,151.5,-68.5,152.5,-69,153.5,-69,154.5,-68.5,155,-69,156,-69,157,-69.5,158,-69.5,159,-69.5,159.5,-70,161,-70,161.5,-70.5,162.5,-70.5,164,-70.5,165,-71,166,-71,167.5,-71,168.5,-71,169.5,-71,170.5,-71.5,171,-71.5,171,-72,170.5,-72.5,170,-73,169.5,-73.5,168,-74,167.5,-74,166,-74.5,165.5,-75,165,-75,164,-75.5,164,-76,163.5,-76,163.5,-76.5,163.5,-77,164,-77.5,164.5,-78,166.5,-78.5,167,-79,165,-79,163.5,-79,162,-79,161,-79.5,160.5,-80,160.5,-80.5,160,-81,161,-81.5,161.5,-81.5,162.5,-82,163.5,-82.5,165,-82.5,166.5,-83,169,-83.5,169.5,-84,172.5,-84,173,-84.5,176,-84,178.5,-84.5,-180,-84.5],[-68,-54,-66.5,-54.5,-65,-54.5,-65.5,-55,-66.5,-55,-67,-55,-67.5,-55.5,-68,-55.5,-69,-55.5,-70,-55,-71,-55,-72.5,-54.5,-73.5,-54,-74.5,-53,-74,-53,-72.5,-53.5,-71,-54,-70.5,-53.5,-70.5,-53,-69.5,-52.5,-68.5,-52.5,-68.5,-53,-68,-54],[-58.5,-51,-57.5,-51.5,-58,-52,-59.5,-52,-60,-52,-60.5,-52.5,-61,-52,-60,-51.5,-59,-51.5,-58.5,-51],[70.5,-49.5,68.5,-50,68.5,-49,69,-49,69,-48.5,69.5,-49,70.5,-49,70.5,-49.5],[145.5,-41,146.5,-41,147,-41,147.5,-41,148.5,-41,148.5,-42,148,-42.5,148,-43,147.5,-43,147,-43.5,146.5,-43.5,146,-43.5,145.5,-42.5,145.5,-42,144.5,-41,144.5,-40.5,145.5,-41],[173,-41,173,-41.5,174,-41,174,-41.5,174,-42,173,-43,172.5,-43.5,173,-44,172.5,-44,171.5,-44,171,-45,170.5,-46,170,-46.5,169.5,-46.5,168.5,-46.5,168,-46.5,166.5,-46,167,-45,168.5,-44,169,-44,169.5,-43.5,170.5,-43,171,-42.5,171.5,-42,172,-41.5,172,-41,173,-40.5,173,-41],[174.5,-36,175.5,-37,175.5,-36.5,176,-37,176,-37.5,177,-38,177.5,-38,178,-37.5,178.5,-37.5,178.5,-38.5,178,-39,177,-39,177,-39.5,177,-40,176.5,-40.5,176,-41.5,175,-41.5,174.5,-41.5,175,-40.5,175,-40,174,-39.5,174,-39,174.5,-39,174.5,-38,174.5,-37.5,174.5,-36.5,174,-36,173,-35,172.5,-34.5,173,-34.5,173.5,-35,174.5,-35.5,174.5,-36],[167,-22,166.5,-22.5,166,-22,165.5,-21.5,165,-21,164,-20.5,164,-20,164.5,-20,165,-20.5,165.5,-21,166,-21,166.5,-21.5,167,-22],[178.5,-17.5,178.5,-18,178,-18.5,177.5,-18,177.5,-17.5,178,-17.5,178.5,-17.5],[-180,-16.5,179.5,-17,178.5,-17,178.5,-16.5,179,-16.5,179.5,-16.5,-180,-16,-180,-16.5],[168,-16.5,167.5,-16.5,167,-16,168,-16.5],[167,-15,167.5,-15.5,167,-15.5,166.5,-15.5,166.5,-14.5,167,-15],[50,-13.5,50,-15,50.5,-15,50.5,-15.5,50,-16,50,-15.5,49.5,-15.5,50,-16.5,50,-17,49.5,-17,49.5,-18,49,-19,48.5,-20.5,48,-22.5,47.5,-24,47,-25,46.5,-25,45.5,-25.5,45,-25.5,44,-25,44,-24.5,43.5,-23.5,43.5,-23,43.5,-22,43.5,-21.5,44,-21,44.5,-20,44.5,-19.5,44,-19,44,-18.5,44,-17.5,44.5,-17,44.5,-16,45,-16,45.5,-16,46,-16,46.5,-16,47,-15,47.5,-14.5,48,-14,48,-13.5,48.5,-14,49,-13,49,-12.5,49,-12,49.5,-12.5,50,-13,50,-13.5],[143.5,-14,144,-14.5,144.5,-14,145,-14.5,145.5,-15,145.5,-15.5,145.5,-16.5,145.5,-17,146,-17,146,-18,146,-18.5,146.5,-19,147.5,-19.5,148,-20,149,-20.5,148.5,-20.5,149.5,-21.5,149.5,-22.5,150,-22,150.5,-22.5,151,-23.5,151.5,-24,152,-24.5,153,-25.5,153,-26,153,-26.5,153,-27.5,153.5,-28,153.5,-29,153.5,-29.5,153,-30.5,153,-31,153,-31.5,152.5,-32.5,151.5,-33,151.5,-34,151,-34.5,150.5,-35,150.5,-35.5,150,-36.5,150,-37,150,-37.5,149.5,-38,148.5,-38,147.5,-38,147,-38.5,146.5,-39,145.5,-38.5,145,-38.5,145,-38,144.5,-38,143.5,-39,142.5,-38.5,142,-38.5,141.5,-38.5,140.5,-38,140,-37.5,140,-36.5,139.5,-36,139,-35.5,138,-35.5,138.5,-35,138,-34.5,137.5,-35,137,-35.5,137.5,-34.5,137.5,-34,138,-33.5,138,-33,137,-34,136.5,-34,136,-35,135,-34.5,135,-34,134.5,-33,134,-33,134.5,-32.5,133,-32,132.5,-32,131.5,-31.5,129.5,-31.5,128,-32,127,-32.5,126,-32,125,-32.5,124,-33,124,-33.5,123.5,-34,123,-34,122,-34,121.5,-34,120.5,-34,120,-34,119.5,-34.5,119,-34.5,118.5,-34.5,118,-35,117.5,-35,116.5,-35,115.5,-34.5,115,-34,115,-33.5,115.5,-33.5,115.5,-33,116,-32,115.5,-31.5,115,-30.5,115,-30,115,-29.5,114.5,-29,114.5,-28.5,114,-28,114,-27.5,113.5,-26.5,113.5,-26,114,-26.5,113.5,-25.5,114,-26,114,-26.5,114,-26,113.5,-25,113.5,-24.5,113.5,-24,113.5,-23.5,114,-23,113.5,-22.5,114,-22,114,-22.5,114.5,-22,115.5,-21.5,116,-21,116.5,-20.5,117,-20.5,117.5,-20.5,118,-20.5,119,-20.5,119,-20,119.5,-20,120,-20,121,-19.5,121.5,-19,121.5,-18.5,122,-18,122.5,-18,122.5,-17.5,123,-16.5,123.5,-17.5,124,-17,123.5,-16.5,124,-16,124.5,-16.5,124.5,-15.5,125,-15,125,-14.5,125.5,-14.5,125.5,-14,126,-14.5,126,-14,126.5,-14,127,-14,128,-14.5,128.5,-15,129,-15,129.5,-15,129.5,-14.5,130,-13.5,130.5,-13.5,130,-13,130.5,-12.5,131,-12,131.5,-12.5,132.5,-12,132.5,-11.5,132,-11.5,132.5,-11,133,-11.5,133.5,-12,134.5,-12,135.5,-12,136,-12,136.5,-12,137,-12.5,136.5,-13,136.5,-13.5,136,-13.5,136,-14,135.5,-14.5,135.5,-15,136.5,-15.5,137,-16,137.5,-16,138.5,-17,139,-17,139.5,-17.5,140,-17.5,141,-17.5,141,-17,141.5,-16.5,141.5,-16,141.5,-15,141.5,-14.5,141.5,-13.5,141.5,-13,142,-12.5,141.5,-12.5,142,-12,142,-11.5,142,-11,142.5,-10.5,143,-11,143,-12,143,-12.5,143.5,-13,143.5,-13.5,143.5,-14],[162,-10.5,162.5,-11,161.5,-11,161.5,-10,162,-10.5],[120.5,-10,120.5,-10.5,119,-9.5,120,-9.5,120.5,-9.5,121,-10,120.5,-10],[161,-10,160.5,-10,160,-10,159.5,-9.5,159.5,-9,160.5,-9.5,161,-10],[161.5,-9.5,161.5,-10,161,-9,160.5,-8.5,161,-8.5,161.5,-9,161.5,-9.5],[124.5,-10,123.5,-10.5,123.5,-10,124,-9.5,125,-9,125,-8.5,126,-8.5,126.5,-8.5,127,-8.5,127.5,-8.5,127,-8.5,126,-9,125,-9.5,124.5,-10],[118,-8,118.5,-8.5,119,-8.5,118,-9,117.5,-9,116.5,-9,117,-8.5,117.5,-8.5,118,-8],[123,-8,123,-8.5,121.5,-9,120,-9,120,-8.5,120.5,-8,121.5,-8.5,122,-8.5,123,-8],[160,-8.5,159,-8,158.5,-8,158,-7.5,158.5,-7.5,159,-7.5,159.5,-8,160,-8.5],[157.5,-7.5,157,-7,156.5,-7,156.5,-6.5,157,-7,157.5,-7.5],[108.5,-7,110.5,-7,111,-6.5,112.5,-7,113,-7.5,114.5,-8,115.5,-8.5,114.5,-9,113.5,-8.5,112.5,-8.5,111.5,-8.5,110.5,-8,109.5,-7.5,108.5,-7.5,108.5,-8,106.5,-7.5,106.5,-7,105.5,-7,106,-6,107.5,-6,108,-6.5,108.5,-6.5,108.5,-7],[134.5,-6,134,-7,134,-6,134.5,-6,134.5,-5.5,134.5,-6],[156,-7,155.5,-7,155,-6.5,154.5,-6,154.5,-5,155,-5.5,155.5,-6,156,-6.5,156,-7],[152,-5.5,151.5,-5.5,151.5,-6,151,-6,150,-6.5,149.5,-6.5,149,-6,148.5,-5.5,149.5,-5.5,150,-5.5,150,-5,150,-5.5,151,-5.5,151,-5,151.5,-5,151.5,-4,152,-4,152.5,-4.5,152.5,-5,152,-5.5],[127,-3.5,127,-4,126,-3.5,126,-3,127,-3,127,-3.5],[130.5,-3,131,-4,130,-3.5,129,-3.5,128.5,-3.5,128,-3.5,128,-3,129.5,-3,130.5,-3],[153,-4.5,153,-5,152.5,-4,152,-3.5,151.5,-3,150.5,-2.5,151,-2.5,151.5,-3,152,-3,152.5,-3.5,153,-4,153,-4.5],[134,-1,134.5,-3,135.5,-3.5,136.5,-2.5,137.5,-1.5,138.5,-1.5,139,-2,140,-2.5,141,-2.5,142.5,-3.5,144.5,-4,145.5,-4.5,146,-5,146,-5.5,147.5,-6,148,-6.5,147,-6.5,147,-7.5,148,-8,148.5,-9,149.5,-9,149.5,-9.5,150,-9.5,149.5,-10,151,-10.5,150.5,-10.5,150,-10.5,149,-10.5,148,-10,147,-9.5,146.5,-9,146,-8,144.5,-7.5,144,-8,143.5,-8,143.5,-9,142.5,-9.5,142,-9,141,-9,140,-8.5,139,-8,139,-8.5,137.5,-8.5,138,-7.5,138.5,-7.5,138.5,-6,138,-5.5,136,-4.5,135,-4.5,133.5,-3.5,133.5,-4,133,-4,133,-3.5,132,-3,133,-2.5,134,-2.5,133.5,-2,132,-2,132,-1.5,131,-1.5,130.5,-1,132,-0.5,132.5,-0.5,134,-1],[125,1.5,124.5,0.5,123.5,0,122.5,0.5,121,0.5,120,0,120,-0.5,121,-1.5,121.5,-1,123.5,-0.5,123.5,-1,123,-1,122.5,-1.5,121.5,-2,122.5,-3,122.5,-3.5,123,-4.5,123,-5.5,122.5,-5.5,122,-5.5,122.5,-4.5,121.5,-5,121.5,-4.5,121.5,-4,121,-3.5,121,-2.5,120.5,-3,120.5,-4,120.5,-5.5,120,-5.5,119.5,-5.5,119.5,-4.5,119.5,-3.5,119,-3.5,119,-3,119,-2,119.5,-1.5,120,0,120,0.5,121,1.5,121.5,1,123,1,124,1,125,1.5],[128.5,1,128.5,0.5,128,0.5,128,-0.5,128.5,-1,128,-1,127.5,-0.5,127.5,1,127.5,2,128,2,128,1.5,128.5,1.5,128.5,1],[106,-6,104.5,-6,104,-5,102.5,-4,102,-3.5,101.5,-3,101,-2,100,-0.5,99.5,0,99,1,98.5,2,97.5,2.5,97,3.5,96.5,4,95.5,5,95.5,5.5,96,5.5,97.5,5,98.5,4.5,99,3.5,99.5,3,100.5,2,101.5,2,102.5,1.5,103,0.5,104,0,103.5,-0.5,104,-1,104.5,-1,104.5,-2,105,-2.5,105.5,-2.5,106,-3,106,-4.5,106,-6],[118,2,119,1,118,1,117.5,0,117.5,-1,116.5,-1.5,116.5,-2.5,116,-4,116,-3.5,115,-4,114.5,-3.5,114,-3.5,113.5,-3,112,-3.5,111.5,-3,111,-3,110,-3,110,-1.5,109.5,-1.5,109,-0.5,109,0.5,109,1.5,109.5,2,110.5,1.5,111,2,111.5,2.5,112,3,113,3,113.5,4,114,4.5,114.5,5,115.5,5.5,116,6,116.5,7,117,7,117.5,6.5,117.5,6,118.5,5.5,119,5.5,119,5,118.5,5,118.5,4.5,118,4,117.5,3,118,2.5,118,2],[126.5,8.5,126.5,8,126.5,7,126,6.5,126,7.5,125.5,7,125.5,6,125.5,5.5,124,6,124,7,124,7.5,123.5,8,123.5,7.5,123,7.5,122,7,122.5,8,123,8.5,123.5,8.5,124,8,124.5,8.5,125,9,125.5,9,125.5,10,126,9.5,126.5,9,126.5,8.5],[81,6,80.5,6,80,7,79.5,8,80,10,81,9.5,81.5,8.5,82,7.5,81.5,6.5,81,6],[-61,10,-62,10,-61.5,10.5,-61.5,11,-61,11,-61,10],[124,10.5,123.5,10,123.5,9.5,123,9,122.5,9.5,122.5,10,123,10.5,123,11,123.5,11,123.5,10.5,124,11,124,10.5],[118.5,9.5,117,8.5,117.5,9,118.5,9.5,119,10.5,119.5,11.5,119.5,10.5,119,10,118.5,9.5],[122,12,122.5,11.5,123,11.5,123,11,122.5,10.5,122,10.5,122,11,122,11.5,122,12],[125.5,12,126,11,125,11.5,125,11,125.5,10.5,125,10,125,11,124.5,11,124.5,11.5,125,11.5,125,12,124.5,12.5,125,12.5,125.5,12],[121.5,13,121.5,12,121,12.5,120.5,13.5,121,13.5,121.5,13],[121.5,18.5,122,18,122,18.5,122.5,18,122,18,122.5,17,122.5,16.5,121.5,16,121.5,15,121.5,14.5,122.5,14,122.5,14.5,124,14,124,13,124,12.5,123.5,13,123,13.5,122.5,13,122,14,121,13.5,120.5,14,120.5,14.5,121,14.5,120.5,15,120.5,14.5,120,15,120,15.5,120,16.5,120.5,16,120.5,17.5,120.5,18.5,121.5,18.5],[-65.5,18,-66,18,-66.5,18,-67,18,-67,18.5,-66.5,18.5,-66,18.5,-65.5,18],[-77,18,-77,17.5,-78,18,-78.5,18,-78,18.5,-77.5,18.5,-77,18.5,-76.5,18,-76,18,-77,18],[-72.5,20,-71.5,19.5,-71.5,20,-71,20,-70,19.5,-69,19.5,-69.5,19,-69,19,-68.5,18.5,-68.5,18,-69,18.5,-69.5,18.5,-70,18.5,-70,18,-70.5,18,-70.5,18.5,-71,18.5,-71.5,17.5,-71.5,18,-72.5,18,-73,18,-73.5,18,-74,18,-74.5,18.5,-73.5,18.5,-72.5,18.5,-73,19,-73,19.5,-73.5,19.5,-73,20,-72.5,20],[110.5,18.5,109.5,18,108.5,18.5,108.5,19.5,109,20,110,20,111,20,111,19.5,110.5,19.5,110.5,18.5],[-155.5,19,-156,19,-156,19.5,-156,20,-156,20.5,-156,20,-155.5,20,-155,20,-155,19.5,-155,19,-155.5,19],[-156,20.5,-156.5,20.5,-156.5,21,-156,21,-156,20.5],[-157.5,21.5,-158,21.5,-158.5,21.5,-158,21.5,-157.5,21.5],[-79.5,23,-79.5,22.5,-78.5,22.5,-78,22.5,-77,21.5,-76.5,21,-76,21,-75.5,21,-75.5,20.5,-75,20.5,-74,20.5,-74.5,20,-75,20,-75.5,20,-76.5,20,-78,20,-77,20.5,-77.5,20.5,-78,20.5,-78.5,21,-78.5,21.5,-79.5,21.5,-80,22,-80.5,22,-82,22,-82,22.5,-83,22.5,-83.5,22,-84,22,-84.5,22,-85,22,-84.5,22,-84,22.5,-84,23,-83.5,23,-82.5,23,-81.5,23,-80.5,23,-79.5,23],[-77.5,24,-78,23.5,-78,24.5,-78.5,24.5,-78,25,-77.5,24.5,-77.5,24],[121,23,120.5,22,120,23,120,23.5,120.5,24.5,121.5,25.5,122,25,122,24.5,121,23],[-78,26.5,-79,26.5,-79,27,-78.5,27,-78,27,-78,26.5],[-77,26.5,-77,26,-77.5,26,-77.5,26.5,-78,27,-77,26.5],[134.5,34,135,34,134,33,134,33.5,133.5,33.5,133,32.5,132.5,33,132.5,33.5,133,34,133.5,34,134,34.5,134.5,34],[34.5,35.5,34,35,33,34.5,32.5,34.5,32.5,35,33,35,33,35.5,33.5,35.5,34.5,35.5],[23.5,35.5,24,35.5,25,35.5,26,35.5,25.5,35,26.5,35.5,26,35,24.5,35,23.5,35.5],[15.5,38,15,37.5,15.5,37,15,36.5,14.5,37,14,37,12.5,37.5,12.5,38,13.5,38,15,38,15.5,38],[9,41,10,40.5,9.5,39,9,39,8.5,39,8.5,40.5,8,41,8.5,41,9,41],[141,37,140.5,36.5,141,36,140.5,35,139,34.5,137,34.5,136,33.5,135,34,135,34.5,133.5,34.5,132,34,131,34,132,33,131.5,31.5,130.5,31,130,31.5,130.5,32.5,130,32.5,129.5,33.5,130.5,33.5,131,34,132,35,132.5,35.5,134.5,35.5,135.5,35.5,136.5,37.5,137.5,37,139,38,139.5,38,140,39.5,140,40.5,140.5,41,141.5,41.5,142,40,142,39,141,38,141,37],[9.5,42,9,41.5,8.5,42.5,9.5,43,9.5,42],[144,44,144.5,44,145.5,44.5,145.5,43.5,144,43,143,42,141.5,42.5,141,41.5,140,41.5,140,42.5,140.5,43.5,141.5,43.5,141.5,45,142,45.5,143,44.5,144,44],[-63.5,46.5,-63,46.5,-62,46.5,-62.5,46,-63,46,-64,46.5,-64.5,46.5,-64,47,-63.5,46.5],[-62,49,-62.5,49,-63.5,49.5,-64.5,50,-64,50,-63,49.5,-62,49.5,-62,49],[-123.5,48.5,-124,48.5,-125.5,49,-126,49,-127,49.5,-127,50,-128,50,-128.5,50.5,-128.5,51,-127.5,50.5,-126.5,50.5,-126,50.5,-125.5,50,-125,49.5,-124,49,-123.5,48.5],[-56,50.5,-57,50,-56,50,-55.5,50,-56,49.5,-55,49.5,-54.5,49.5,-53.5,49,-54,48.5,-53,48.5,-53,48,-52.5,47.5,-53,46.5,-53.5,46.5,-54,47,-54,47.5,-54,48,-55.5,47,-56,47,-55.5,47.5,-56.5,47.5,-57.5,47.5,-59.5,47.5,-59.5,48,-59,48.5,-58.5,49,-57.5,50.5,-56.5,51.5,-56,51.5,-55.5,51.5,-56,50.5],[-132.5,54,-131.5,54,-132,53,-131,52,-131.5,52,-132,52.5,-132.5,53,-133,53.5,-133,54,-132.5,54],[143.5,50.5,144.5,49,143,49.5,142.5,48,143.5,47,143.5,46,142.5,46.5,142,46,142,47,142,48,142,49,142,49.5,142,51,141.5,52,141.5,53.5,142.5,54,142,54,142.5,54.5,143,53.5,143.5,52.5,143,52,143.5,50.5],[-7,52.5,-8.5,51.5,-10,52,-9,53,-9.5,54,-8.5,54.5,-7.5,55,-6.5,55,-5.5,54.5,-6,54,-6,53,-7,52.5],[12.5,55.5,12,55,11,55.5,11,56,12.5,56,12.5,55.5],[-153,57,-154,56.5,-154.5,57,-154.5,57.5,-154,58,-153,58,-152.5,58,-152,57.5,-153,57],[-3,58.5,-4,57.5,-3,57.5,-2,57.5,-2,57,-3,56,-2,56,-1,54.5,-0.5,54.5,0,53.5,0.5,53,1.5,52.5,1.5,52,1,52,1.5,51.5,0.5,51,-1,51,-2.5,50.5,-3,50.5,-3.5,50,-4.5,50.5,-5,50,-6,50,-4.5,51,-3.5,51.5,-5,51.5,-5.5,52,-4,52.5,-5,53,-4.5,53.5,-3,53.5,-3,54,-3.5,54.5,-5,55,-4.5,55.5,-5,56,-5.5,55.5,-5.5,56.5,-6,57,-6,58,-5,58.5,-4,58.5,-3,58.5],[-165.5,60,-166,60,-167,60,-167.5,60,-166.5,60.5,-165.5,60.5,-165.5,60],[-79.5,62,-79.5,61.5,-80,61.5,-80.5,62,-80,62.5,-79.5,62.5,-79.5,62],[-82,62.5,-83,62,-84,62,-84,62.5,-83,63,-82,63,-82,62.5],[-171.5,64,-171,63.5,-170.5,63.5,-169.5,63.5,-168.5,63.5,-169,63,-169.5,63,-170.5,63,-170.5,63.5,-171.5,63.5,-172,63.5,-171.5,64],[-85,65.5,-85,65,-84.5,65.5,-84,65,-83,65,-81.5,64.5,-81.5,64,-81,64,-80,63.5,-81,63.5,-82.5,63.5,-83,64,-84,63.5,-85.5,63,-86,63.5,-87,63.5,-86.5,64,-86,65,-86,65.5,-85,65.5],[-14.5,66.5,-14.5,66,-13.5,65,-15,64.5,-18,63.5,-18.5,63.5,-20,63.5,-23,64,-22,64.5,-24,65,-22,65,-22,65.5,-24.5,65.5,-23.5,66.5,-22,66.5,-20.5,65.5,-19,66.5,-18,66,-16,66.5,-14.5,66.5],[-76,67,-77,67,-77,67.5,-77,68,-76,68.5,-75,68,-75,67.5,-76,67],[-180,69,-177.5,68,-175,67,-175,66.5,-174.5,66.5,-174.5,67,-172,67,-170,66,-171,65.5,-172.5,65.5,-172.5,64.5,-173,64.5,-174,64.5,-174.5,64.5,-176,65,-176,65.5,-177,65.5,-178.5,65.5,-179,65.5,-178.5,66,-180,66,-179.5,65.5,-180,65,180,65,178.5,64.5,177.5,64.5,178.5,64,179,63.5,179.5,63,179.5,62.5,179,62.5,177.5,62.5,174.5,62,173.5,61.5,172,61,170.5,60.5,170.5,60,169,60.5,166.5,60,166,60,165,59.5,163.5,60,163,59,162,58,163,57.5,163,56,162,56,161.5,55.5,162,55,160.5,54.5,160,53,158.5,53,158,52,157,51,156.5,51.5,156,53,155.5,55.5,156,57,157,57.5,157,58,158.5,58,160,59.5,162,60.5,163.5,61,164.5,62.5,163.5,62.5,162.5,61.5,160,60.5,159.5,62,156.5,61.5,154,60,155,59,153,59,151.5,59,151.5,59.5,150,59.5,148.5,59,145.5,59.5,142,59,139,57,135,54.5,136.5,54.5,137,54,138,54,139,54.5,140,54,141.5,53,141.5,52,140.5,51,140.5,50,140,48.5,138.5,47,138,46.5,137,45,135.5,44,135,43.5,133.5,43,133,43,132.5,43.5,131,42.5,131,42,130.5,42.5,130,42,129.5,41.5,129.5,41,129,40.5,128.5,40,128,40,127.5,40,127.5,39.5,127.5,39,128,39,128.5,38.5,129,37.5,129.5,37,129.5,35.5,129,35,128,35,127.5,34.5,126.5,34.5,126.5,35,126.5,35.5,126,36.5,127,37,126,37.5,125.5,38,125.5,37.5,125,38,124.5,38,125,38.5,125,39,125.5,39.5,124.5,39.5,124.5,40,123,39.5,122,39,121,39,121.5,39.5,121.5,40,122,40.5,121.5,41,121,40.5,119.5,40,119,39.5,118,39,117.5,38.5,118,38,119,38,119,37.5,119.5,37,121,38,121.5,37.5,122.5,37.5,122.5,37,121,36.5,120.5,36,119.5,35.5,119,35,120,34.5,120.5,33.5,121,32.5,122,31.5,122,31,121.5,30.5,121.5,30,122,30,122,29,121.5,28,121,28,120.5,27,119.5,25.5,118.5,24.5,117.5,23.5,116,23,115,22.5,114,22,114,22.5,113,22,112,21.5,111,21.5,110.5,20.5,110,20.5,109.5,21,110,21.5,108.5,21.5,108,21.5,106.5,20.5,106,20,105.5,19,106.5,18,107.5,16.5,108.5,16,109,15.5,109.5,13.5,109,11.5,108.5,11,107,10.5,106.5,9.5,105,8.5,105,9,105,10,104.5,10.5,103.5,10.5,103,11,102.5,12,101.5,12.5,101,12.5,101,13.5,100,13.5,100,12.5,99.5,11,99,10,99,9,100,9,100.5,8.5,100.5,7.5,101,7,101.5,6.5,102,6,102.5,6,103,5.5,103.5,5,103.5,4,103.5,3.5,103.5,3,104,2.5,104,1.5,103.5,1,102.5,2,101.5,3,101.5,3.5,100.5,4,100.5,5,100,5.5,100.5,6,100,6.5,99.5,7,99.5,7.5,99,8,98.5,8.5,98.5,8,98,8.5,98.5,9,98.5,10,98.5,10.5,99,11.5,98.5,12,98.5,13,98,13.5,98,15,97.5,16,97,17,96.5,16.5,95.5,15.5,95,16,94,16,94.5,17.5,94.5,18,93.5,19.5,93,20,92.5,20.5,92,21,92,21.5,92,22,91.5,23,90.5,23,90.5,22.5,90.5,22,90,22,89.5,22,89,22,89,21.5,88,21.5,87,21.5,87,20.5,86.5,20,85,19.5,84,18.5,83,17.5,82,17,82,16.5,81.5,16.5,81,16,80.5,16,80,15,80,14,80.5,13,80,12,80,10.5,79.5,10.5,79,9.5,79,9,78.5,9,78,8.5,77.5,8,76.5,9,76,10.5,75.5,11.5,75.5,12,75,12.5,74.5,14,74.5,14.5,73.5,16,73,18,73,19,73,20.5,72.5,21.5,71,21,70.5,21,69,22,69.5,22.5,69.5,23,68,23.5,67.5,24,67,24.5,66.5,25.5,64.5,25,63,25,61.5,25,59.5,25.5,58.5,25.5,57.5,25.5,57,27,56.5,27,55.5,27,54.5,26.5,53.5,27,52.5,27.5,51.5,28,51,29,50,30,49.5,30,49,30.5,48.5,30,48,30,48,29.5,48.5,28.5,49,27.5,49.5,27.5,49.5,27,50,26.5,50,26,50,25.5,50.5,25.5,50.5,25,51,25,50.5,25.5,51,26,51.5,26,51.5,25,51.5,24.5,51.5,24,52,24.5,52,24,52.5,24,53.5,24,54,24,54.5,25,55.5,25.5,56,26,56.5,26.5,56.5,26,56.5,25.5,56.5,25,57,24,57.5,24,58,23.5,58.5,23.5,59,23,59.5,22.5,60,22.5,59.5,21.5,59,21,58.5,20.5,58,20.5,58,20,57.5,19.5,58,19,57.5,19,57,19,56.5,18.5,56.5,18,55.5,18,55.5,17.5,55.5,17,55,17,54,17,53.5,16.5,53,16.5,52.5,16.5,52,16,52,15.5,51,15,49.5,14.5,48.5,14,48,14,47.5,13.5,46.5,13.5,46,13.5,45.5,13.5,45.5,13,45,13,45,12.5,44.5,12.5,44,12.5,43.5,12.5,43,13,43.5,14,43,14,43,15,42.5,15,43,15.5,42.5,15.5,43,16,43,16.5,42.5,17,42.5,17.5,42,18,41,18.5,41,19.5,40,20,40,20.5,39,21.5,39,22,39,22.5,38.5,23.5,38,24,37.5,24.5,37,25,37,25.5,36.5,26,36.5,26.5,35.5,27.5,35,28,34.5,28,35,28.5,35,29,35,29.5,34.5,29,34.5,28.5,34,28,34,27.5,33.5,28,33,28.5,32.5,30,32.5,28.5,33.5,27.5,34,26,34.5,25.5,35,25,35.5,24,35.5,23,36.5,22,37,22,37,21,37,20,37.5,18.5,38,18.5,38.5,18,39,17,39.5,16,40,15.5,41,14.5,41.5,14,42.5,13.5,42.5,13,43,12.5,43.5,12.5,43.5,12,42.5,11.5,43,11.5,43.5,11.5,43.5,11,44,10.5,44.5,10.5,45.5,10.5,46.5,11,47.5,11,48,11,48.5,11.5,49,11.5,49.5,11.5,50.5,11.5,50.5,12,51,12,51,11.5,51,11,51,10.5,50.5,9,50,8,49.5,7,48.5,5.5,47.5,4,46.5,3,45.5,2,44,1,43,0.5,42,-1,42,-1.5,41.5,-1.5,41,-2,40.5,-2.5,40,-3.5,39.5,-4.5,39,-4.5,38.5,-6,39,-6.5,39.5,-7,39,-7.5,39.5,-8,39,-8.5,39.5,-9,40,-10,40.5,-10.5,40.5,-11,40.5,-12,40.5,-12.5,40.5,-14,41,-14.5,40.5,-15.5,40,-16,39.5,-16.5,38.5,-17,37.5,-17.5,36.5,-18.5,36,-19,35,-19.5,35,-20,34.5,-20.5,35,-21.5,35.5,-22,35.5,-23,35.5,-23.5,35.5,-24,35,-24.5,34,-25,33,-25.5,32.5,-25.5,32.5,-26,33,-26,33,-26.5,32.5,-27.5,32.5,-28.5,32,-29,31.5,-29.5,31,-30,30.5,-30.5,30,-31,29,-32,28,-33,27.5,-33,26.5,-33.5,26,-33.5,26,-34,25,-34,24.5,-34,23.5,-34,23,-34,22.5,-34,21.5,-34.5,20.5,-34.5,20,-35,19.5,-35,19,-34.5,18.5,-34,18,-34,18.5,-33.5,18,-32.5,18,-31.5,17.5,-30.5,17,-30,16.5,-28.5,15.5,-28,15,-27,15,-26,14.5,-25.5,14.5,-24,14.5,-22.5,14.5,-22,14,-21.5,13.5,-21,13,-19.5,12.5,-19,12,-18,11.5,-17.5,11.5,-16.5,12,-16,12,-15,12,-14.5,12.5,-13.5,12.5,-13,13.5,-12.5,13.5,-12,13.5,-11.5,13.5,-10.5,13,-10,13,-9,13,-8.5,13,-7.5,12.5,-7,12,-6.5,12.5,-6,12,-6,12,-5,11,-4,10,-3,9.5,-2,9,-1,9,-0.5,9.5,0.5,9.5,1,9.5,2.5,10,3,9.5,3.5,9,4,8.5,4.5,8.5,5,7.5,4.5,7,4.5,6.5,4,6,4.5,5.5,5,5,5.5,4.5,6.5,3.5,6.5,2.5,6.5,2,6,1,6,-0.5,5.5,-1,5,-2,4.5,-3,5,-3.5,5,-4,5,-4.5,5,-6,5,-6.5,4.5,-7.5,4.5,-8,4.5,-9,5,-10,5.5,-11,6,-11.5,7,-12.5,7.5,-13,8,-13,9,-13.5,9.5,-14,10,-14.5,10,-14.5,10.5,-15,11,-15.5,11.5,-16,11.5,-16.5,12,-16.5,12.5,-17,13,-16.5,13.5,-17,14.5,-17.5,14.5,-17,15,-16.5,15.5,-16.5,16,-16.5,16.5,-16.5,17,-16,18,-16.5,19,-16.5,19.5,-16.5,20,-16.5,20.5,-17,21,-17,21.5,-17,22,-16.5,22,-16.5,22.5,-16.5,23,-16,23.5,-15.5,24.5,-15,24.5,-15,25,-15,25.5,-14.5,26.5,-14,26.5,-13,27.5,-12.5,28,-11.5,28,-11,29,-10.5,29,-9.5,30,-10,31,-9.5,32,-9.5,32.5,-8.5,33,-7.5,33.5,-7,34,-6,35,-6,36,-5,36,-4.5,35.5,-3.5,35.5,-2.5,35,-2,35,-1,35.5,0,36,0.5,36.5,1.5,36.5,3,37,5,37,5.5,36.5,6.5,37,7.5,37,8.5,37,9.5,37.5,10,37,10,36.5,11,37,10.5,36.5,10.5,36,11,35.5,11,35,10,34.5,10.5,34,11,34,11,33.5,11.5,33,12.5,33,13,33,14,32.5,15,32.5,15.5,31.5,16.5,31,18,31,19,30.5,19.5,30.5,20,31,20,32,21,32.5,21.5,33,23,32.5,23,32,23.5,32,24,32,25,32,25,31.5,26.5,31.5,27.5,31.5,28.5,31,29,31,29.5,31,30,31.5,31,31.5,31.5,31.5,32,31,32,31.5,33,31,34,31,34.5,31,34.5,31.5,35,32,35,33,35.5,34,36,34.5,36,35.5,36,36,36,36.5,35.5,36.5,34.5,37,34,36,32.5,36,31.5,36.5,30.5,36.5,29.5,36,28.5,36.5,27.5,36.5,27,37.5,26.5,38,27,39,26,39.5,27.5,40.5,29,40.5,29,41,31,41,32.5,41.5,33.5,42,35,42,37,41.5,38.5,41,39.5,41,40.5,41,41.5,41.5,41.5,42,41.5,42.5,41,43,40.5,43,40,43.5,38.5,44.5,37.5,44.5,36.5,45,37.5,45.5,38,46,37.5,46.5,39,47,39,47.5,38,47,37.5,47,37,46.5,36,46.5,35,46.5,35,45.5,35.5,45.5,36.5,45.5,36.5,45,35,45,34,44.5,33.5,44.5,33.5,45,32.5,45.5,33.5,46,31.5,46.5,30.5,46.5,30.5,46,29.5,45.5,29.5,45,29,45,28.5,43.5,28,43.5,27.5,42.5,28,42,28,41.5,29,41.5,29,41,27.5,41,27,40.5,26.5,40,26,40.5,26,41,25.5,41,25,41,23.5,40.5,24.5,40,24,40,23.5,40,23,40.5,22.5,40.5,23,39.5,23.5,39,23,39,23.5,38.5,24,38,24,37.5,23,38,23.5,37.5,23,37.5,23,36.5,22.5,36.5,21.5,37,21.5,37.5,21,38.5,20.5,39,20,39.5,20,40,19.5,40.5,19.5,41.5,19.5,42,19,42,19,42.5,18.5,42.5,17.5,43,17,43,16,43.5,15,44,15.5,44.5,15,44.5,15,45,14.5,45,14,45,13.5,45,13.5,45.5,14,45.5,13,45.5,12.5,45.5,12.5,45,12.5,44.5,12.5,44,13.5,43.5,14,43,15,42,16,42,16,41.5,17,41,17.5,41,18.5,40.5,18.5,40,17.5,40.5,17,40.5,16.5,40,17,39.5,17,39,16.5,39,16,38,15.5,38,16,39,15.5,39.5,15.5,40,15,40,14.5,40.5,14,41,13.5,41,13,41.5,12,41.5,11,42.5,10.5,43,10,44,9.5,44,9,44.5,8.5,44,8,44,7.5,43.5,6.5,43,4.5,43.5,3,43,3,42.5,3,42,2,41,1,41,0.5,40.5,0,40,-0.5,39.5,0,38.5,-0.5,38.5,-0.5,37.5,-1.5,37.5,-2,36.5,-3.5,36.5,-4.5,36.5,-5,36.5,-5.5,36,-6,36,-6,36.5,-6.5,37,-7.5,37,-8,37,-8.5,37,-9,37,-8.5,37.5,-9,38.5,-9.5,38.5,-9.5,39.5,-9,40,-9,41,-9,41.5,-9,42,-9,42.5,-9.5,43,-8,43.5,-7,43.5,-5.5,43.5,-4.5,43.5,-3.5,43.5,-2,43.5,-1.5,44,-1,46,-2,47,-3,47.5,-4.5,48,-4.5,48.5,-3.5,49,-1.5,48.5,-2,50,-1,49.5,1.5,50,1.5,51,2.5,51,3.5,51.5,4,51.5,4.5,53,6,53.5,7,53.5,8,53.5,9,54,8.5,54.5,8.5,55,8,55.5,8,56.5,8.5,57,9.5,57,10,57.5,10.5,57.5,10.5,57,10.5,56.5,11,56.5,10.5,56,9.5,55.5,10,55,10,54.5,11,54.5,11,54,12,54,12.5,54.5,13.5,54,14,54,15,54,16.5,54.5,17.5,55,18.5,54.5,19.5,54.5,20,55,21.5,55,21,56,21,57,21.5,57.5,22.5,58,23.5,57,24,57,24.5,58,24.5,58.5,24,58.5,23.5,58.5,23.5,59,24.5,59.5,26,59.5,27,59.5,28,59.5,29,60,28,60.5,26.5,60.5,24.5,60,23,60,22.5,60.5,21.5,60.5,21.5,61.5,21,62.5,21.5,63,22.5,64,24.5,65,25.5,65,25.5,65.5,24,66,22,65.5,21,65,21.5,64.5,20,63.5,18,62.5,17,61.5,18,60.5,19,60,18,59,17,58.5,16.5,57,16,56,14.5,56,14,55.5,13,55.5,12.5,56.5,12,57.5,11,59,10.5,59.5,8.5,58.5,7,58,5.5,58.5,5.5,59.5,5,62,6,62.5,8.5,63.5,10.5,64.5,12.5,66,15,68,16.5,68.5,19,70,21.5,70.5,23,70,24.5,71,26.5,71,28,71,31.5,70.5,30,70,31,69.5,32,70,34,69.5,36.5,69,40.5,68,41,67.5,41,67,40,66.5,38.5,66,34,67,33,66.5,35,66,35,64.5,36,64,37,64,37,64.5,36.5,65,37,65,39.5,64.5,40.5,65,40,65.5,42,66.5,43,66.5,44,66,44.5,67,43.5,67.5,44,68,43.5,68.5,46.5,68,47,67.5,45.5,67.5,45.5,67,46.5,66.5,48,67,48,67.5,50,68,53.5,69,54.5,69,53.5,68,54.5,68,55.5,68.5,57.5,68.5,59,69,60,68.5,61,69,60,69.5,60.5,70,63.5,69.5,65,69,68.5,68,69,68.5,68,69,68,69.5,67,69.5,67.5,70,66.5,70.5,66.5,71,68.5,72,69,73,70,73,72.5,73,73,72,72,71.5,72.5,71,73,70.5,72.5,69,73.5,68.5,73,67.5,71.5,66.5,72.5,66,73,66.5,74,67,74,67.5,75,68,74.5,68.5,75,69,74,69,73.5,69.5,74.5,70.5,73,71.5,75,72,74.5,73,75,73,75.5,72.5,75.5,71.5,76.5,71,76,72,77.5,72.5,79.5,72.5,81.5,71.5,80.5,72.5,80.5,73.5,82.5,74,84.5,74,87,74,86,74.5,87,75,88.5,75,90.5,75.5,93,76,96,76,96.5,76,99,76.5,101,76.5,101,77,102,77.5,104.5,77.5,106,77.5,104.5,77,107,77,107,76.5,108,76.5,111,76.5,113.5,76,114,76,114,75.5,113,75,110,74.5,109.5,74,110.5,74,112,74,113,74,113.5,73.5,114,73.5,115.5,74,119,73.5,119,73,123,73,123.5,73.5,125.5,73.5,127,73.5,128.5,73,129,72.5,128.5,72,129.5,71,131.5,71,132.5,72,134,71.5,135.5,71.5,137.5,71.5,138,71.5,140,71.5,139,72.5,140.5,73,149.5,72,150.5,71.5,153,71,157,71,159,71,160,70.5,159.5,69.5,161,69.5,162.5,69.5,164,69.5,166,69.5,168,69.5,169.5,68.5,171,69,170,69.5,170.5,70,173.5,70,175.5,70,178.5,69.5,-180,69],[49,41.5,49.5,40.5,50,40.5,50.5,40.5,49.5,40,49.5,39.5,49,39,49,38.5,49,37.5,50,37.5,51,37,52.5,36.5,54,37,53.5,38,54,39,53,39.5,53.5,40,52.5,40,53,41,54,40.5,54.5,41,54,41.5,53.5,42,53,42,53,41,52.5,42,52.5,42.5,52.5,43,51.5,43,51,44,50.5,44.5,51.5,44.5,51.5,45,52,45.5,53,45.5,53,46,53,47,52,47,51,47,50,46.5,49,46.5,48.5,46,47.5,45.5,46.5,44.5,47.5,43.5,47.5,43,48.5,42,49,41.5],[-95.5,69,-96.5,69,-97.5,69,-98.5,69,-100,69.5,-99,69.5,-98,70,-97,70,-96.5,69.5,-95.5,69],[-180,71.5,180,71,179,71,178.5,71,-180,71.5],[-180,71.5,-179,71.5,-177.5,71.5,-177.5,71,-178.5,71,-180,71,-180,71.5],[-90.5,69.5,-90.5,68.5,-89,69.5,-88,68.5,-88.5,68,-87.5,67,-86.5,68,-85.5,69,-85.5,70,-84,70,-82.5,69.5,-81.5,69,-81,68.5,-82,68,-81.5,67.5,-81.5,67,-83.5,66.5,-84.5,66.5,-86,66.5,-86,66,-87,65,-87.5,65,-88.5,64,-90,64,-90.5,63.5,-91,63,-92,63,-93,62,-94,61,-94.5,60,-94.5,59,-93,59,-93,58,-92.5,57,-91,57.5,-89,57,-88,56.5,-87.5,56,-86,55.5,-85,55.5,-83.5,55,-82.5,55,-82.5,54.5,-82,53.5,-81.5,52,-80,51,-79,51.5,-78.5,52.5,-79,54,-80,54.5,-78,55,-77,56,-76.5,56.5,-76.5,57,-77.5,58,-78.5,59,-77.5,60,-78,61,-78,62.5,-77.5,62.5,-75.5,62.5,-74.5,62,-74,62.5,-73,62,-71.5,61.5,-71.5,61,-69.5,61,-69.5,60,-69.5,59,-68.5,59,-67.5,58,-66,59,-65,60,-64.5,60.5,-64,59.5,-62.5,58,-61.5,57,-62,56.5,-60.5,56,-59.5,55,-58,55,-57.5,54.5,-57,54,-56,53.5,-55.5,52,-56.5,52,-57,51.5,-59,51,-60,50,-61.5,50,-64,50.5,-65.5,50.5,-66.5,50,-67,49.5,-68.5,49,-70,47.5,-71,47,-70.5,47,-68.5,48.5,-66.5,49,-65,49,-64,48.5,-65,48,-65,47,-64.5,46,-63,45.5,-61.5,46,-60.5,47,-60.5,46.5,-60,46,-61,45.5,-63.5,44.5,-64,44.5,-65.5,43.5,-66,43.5,-66,44.5,-64.5,45.5,-66,45.5,-67,45,-68,44.5,-69,44,-70,43.5,-70.5,43,-71,43,-71,42.5,-70.5,42,-70,42,-70,41.5,-70.5,41.5,-71,41.5,-72,41.5,-72.5,41.5,-73,41,-73.5,41,-72,41,-73.5,40.5,-74,40.5,-74,41,-74.5,40.5,-74,40.5,-74,39.5,-75,39,-75.5,39.5,-75.5,39,-75,39,-75,38.5,-75.5,38,-76,37,-76,37.5,-75.5,38,-76,38.5,-76.5,39,-76.5,38.5,-76.5,38,-77,38,-76.5,38,-76.5,37,-76,37,-76,36.5,-75.5,35.5,-76.5,35,-77.5,34.5,-78,34,-78.5,34,-79,33.5,-79,33,-80.5,32.5,-81,32,-81.5,31.5,-81.5,30.5,-81.5,30,-81,29,-80.5,28.5,-80.5,28,-80,27,-80,26,-80.5,25,-81,25,-81.5,25.5,-81.5,26,-82,26.5,-82.5,27.5,-83,28,-82.5,28.5,-83,29,-83.5,30,-84,30,-85,29.5,-85.5,29.5,-86,30,-86.5,30.5,-87.5,30.5,-88.5,30.5,-89,30.5,-89.5,30,-89.5,29.5,-89,29.5,-89.5,29,-90,29.5,-90,29,-91,29,-91.5,29.5,-92.5,29.5,-93,30,-94,29.5,-94.5,29.5,-95.5,28.5,-96.5,28.5,-97,28,-97.5,27.5,-97.5,26.5,-97.5,26,-97,26,-97.5,25,-97.5,24.5,-98,23,-98,22.5,-97.5,22,-97.5,21.5,-97,20.5,-96.5,20,-96.5,19.5,-96,19,-95,18.5,-94.5,18,-93.5,18.5,-93,18.5,-92,18.5,-91.5,19,-91,19.5,-90.5,20,-90.5,20.5,-90.5,21,-89.5,21.5,-88.5,21.5,-87.5,21.5,-87,21.5,-87,21,-87.5,20.5,-87.5,19.5,-87.5,19,-88,18.5,-88.5,18.5,-88,18.5,-88,18,-88.5,17.5,-88,17.5,-88.5,17,-88,17,-88.5,16.5,-88.5,16,-89,16,-88.5,15.5,-88.5,16,-88,15.5,-88,16,-87.5,16,-87,16,-86.5,16,-86,16,-85.5,16,-85,16,-84.5,16,-84,15.5,-83.5,15.5,-83,15,-83.5,14.5,-83,14.5,-83.5,14,-83.5,13.5,-83.5,13,-83.5,12.5,-83.5,12,-83.5,11.5,-84,11.5,-84,11,-83.5,11,-83.5,10.5,-83,10,-82.5,9.5,-82,9,-81.5,9,-81,9,-80.5,9,-80,9.5,-79.5,9.5,-79,9.5,-78.5,9.5,-78,9,-77.5,9,-77.5,8.5,-77,8.5,-76,9.5,-75.5,9.5,-75.5,10,-75.5,10.5,-75,11,-74.5,11,-74,11.5,-73.5,11,-72.5,11.5,-72,12,-72,12.5,-71.5,12.5,-71,12,-71.5,12,-71.5,11.5,-72,11.5,-71.5,11,-71.5,10.5,-72,10,-71.5,9,-71,10,-71.5,10,-71.5,11,-70,11.5,-70.5,12,-70,12,-69.5,11.5,-69,11.5,-68,11,-68,10.5,-67.5,10.5,-66,10.5,-65.5,10,-65,10,-64.5,10.5,-63,10.5,-62,10.5,-62.5,10.5,-62.5,10,-61.5,10,-61,9.5,-60.5,8.5,-60,8.5,-59,8,-58.5,7.5,-58.5,7,-58,7,-57.5,6.5,-57,6,-56,6,-55,6,-54,6,-53.5,5.5,-53,5.5,-52,4.5,-51.5,4,-51,3.5,-50.5,2,-50,1.5,-50,1,-50.5,0,-48.5,0,-48.5,-1,-48,-0.5,-46.5,-1,-45,-1.5,-44.5,-2,-44.5,-2.5,-43.5,-2.5,-41.5,-3,-40,-3,-38.5,-3.5,-37,-5,-36.5,-5,-35.5,-5,-35,-5.5,-35,-6.5,-34.5,-7.5,-35,-9,-35.5,-9.5,-37,-11,-37.5,-12,-38.5,-13,-39,-14,-39,-15.5,-39,-17,-39.5,-18,-39.5,-18.5,-40,-19.5,-41,-21,-41,-22,-42,-22.5,-42,-23,-43,-23,-44.5,-23.5,-45.5,-24,-46.5,-24,-47.5,-25,-48.5,-26,-48.5,-26.5,-48.5,-27,-48.5,-28,-49,-28.5,-49.5,-29,-50.5,-31,-51.5,-32,-52.5,-32,-52.5,-33,-53.5,-34,-54,-34.5,-55,-35,-55.5,-35,-56,-35,-57,-34.5,-58,-34.5,-58.5,-34,-58.5,-34.5,-57,-35.5,-57.5,-36,-56.5,-36.5,-57,-37,-57.5,-38,-59,-38.5,-61,-39,-62.5,-39,-62,-39.5,-62.5,-40,-62,-40.5,-62.5,-41,-64,-41,-64.5,-41,-65,-41,-65,-42,-64.5,-42.5,-64,-42,-63.5,-42.5,-64.5,-43,-65,-43.5,-65.5,-44.5,-65.5,-45,-66.5,-45,-67.5,-45.5,-67.5,-46.5,-66.5,-47,-65.5,-47,-66,-48,-67,-48.5,-68,-50,-68.5,-50.5,-69,-50.5,-69,-52,-68,-52.5,-68.5,-52.5,-69.5,-52.5,-70,-52.5,-71,-53,-71,-54,-71.5,-54,-72.5,-53.5,-73.5,-53,-75,-52.5,-75.5,-51.5,-75,-51,-75.5,-50.5,-75.5,-48.5,-75,-47.5,-74,-47,-75.5,-46.5,-74.5,-46,-74.5,-44,-73,-44.5,-72.5,-42.5,-73.5,-42,-73.5,-43.5,-74.5,-43,-74,-42,-73.5,-40,-73,-39.5,-73.5,-38.5,-73.5,-37,-73,-37,-72.5,-35.5,-72,-34,-71.5,-32.5,-71.5,-31,-71.5,-30,-71.5,-29,-71,-27.5,-70.5,-25.5,-70.5,-23.5,-70,-21.5,-70,-20,-70.5,-18.5,-71.5,-18,-71.5,-17.5,-73.5,-16.5,-75,-15.5,-76,-14.5,-76.5,-14,-76.5,-13.5,-77,-12,-78,-10.5,-79,-8.5,-79.5,-8,-80,-7,-80.5,-6.5,-81.5,-6,-81,-5.5,-81.5,-4.5,-81,-4,-80.5,-3.5,-80,-2.5,-80,-2,-80.5,-2.5,-81,-2,-81,-1,-80.5,-1,-80.5,-0.5,-80,0.5,-80,1,-79.5,1,-79,1.5,-78.5,2,-78.5,2.5,-78,2.5,-77.5,3.5,-77,4,-77.5,4,-77.5,4.5,-77.5,5.5,-77.5,6,-77.5,6.5,-78,7,-78,7.5,-78.5,8,-78,8.5,-78.5,8.5,-79,9,-79.5,9,-80,8.5,-80.5,8.5,-80.5,8,-80,7.5,-80.5,7.5,-81,7,-81,8,-81,7.5,-81.5,7.5,-81.5,8,-82,8,-82.5,8.5,-83,8.5,-83,8,-83.5,8.5,-83.5,9,-84,9.5,-84.5,9.5,-84.5,10,-85,10,-85,9.5,-85.5,10,-86,10,-86,10.5,-85.5,11,-86,11,-85.5,11,-86,11.5,-86.5,12,-87,12.5,-87.5,13,-87.5,13.5,-88,13.5,-88,13,-88.5,13,-89,13.5,-89.5,13.5,-90,13.5,-90.5,14,-91,14,-91.5,14,-92,14.5,-93.5,15.5,-94,16,-94.5,16,-95.5,16,-96,16,-96.5,15.5,-97.5,16,-98,16,-99,16.5,-99.5,16.5,-101,17,-101.5,17.5,-102,18,-102.5,18,-103.5,18.5,-104,18.5,-105,19.5,-105.5,20,-105.5,20.5,-105.5,21,-105.5,21.5,-105.5,22,-105.5,22.5,-106,23,-107,24,-108,24.5,-108.5,25,-109.5,25.5,-109.5,26,-109.5,26.5,-110,26.5,-110.5,27,-110.5,28,-111,28,-112,28.5,-112,29,-112.5,29.5,-113,30,-113,31,-114,31.5,-115,32,-115,31.5,-115,31,-114.5,30,-113.5,29,-113,28.5,-113,28,-112.5,27.5,-112,27,-111.5,26.5,-111.5,25.5,-111,25.5,-110.5,25,-110.5,24.5,-110,24.5,-110,24,-109.5,23.5,-109.5,23,-110,23,-110.5,23.5,-111,24,-111.5,24.5,-112,24.5,-112,25.5,-112.5,26,-113,26.5,-113.5,27,-113.5,26.5,-114,27,-114.5,27,-115,27.5,-115,28,-114.5,27.5,-114,28,-114,28.5,-115,29.5,-115.5,29.5,-116,30,-116.5,31,-116.5,31.5,-117,32.5,-117.5,33,-118,33.5,-118.5,33.5,-118.5,34,-119,34,-119.5,34.5,-120.5,34.5,-120.5,35,-121.5,36,-122.5,37.5,-122.5,38,-123,38,-123.5,39,-124,40,-124.5,40.5,-124,41,-124,42,-124.5,43,-124,43.5,-124,45.5,-124,47,-124.5,47.5,-124.5,48,-124.5,48.5,-123,48,-122.5,47,-122.5,47.5,-122.5,48,-123,49,-125,50,-125.5,50.5,-127.5,51,-128,51.5,-128,52.5,-129,53,-129.5,53.5,-130.5,54.5,-130.5,55,-131,55,-132,55.5,-132,56.5,-133.5,57,-134,58,-135,58,-136.5,58,-138,58.5,-140,59.5,-141,59.5,-142.5,60,-144,60,-146,60.5,-147,61,-148,60.5,-148,60,-148.5,60,-149.5,59.5,-150.5,59.5,-151.5,59,-152,59.5,-151.5,60.5,-150.5,61,-150.5,61.5,-152,60.5,-152.5,60,-154,59.5,-153.5,59,-154,58,-155.5,57.5,-156.5,57.5,-156.5,57,-158,56.5,-158.5,56,-159.5,55.5,-160.5,55.5,-161,55.5,-162,55,-163,54.5,-165,54.5,-164,55,-163,55.5,-162,56,-160.5,56,-160,56.5,-158.5,57,-157.5,57.5,-157.5,58.5,-157,59,-158,58.5,-158.5,59,-159,58.5,-159.5,59,-160,58.5,-160.5,59,-161.5,58.5,-162,58.5,-162,59.5,-162.5,60,-164,60,-164.5,60.5,-165.5,60.5,-165.5,61,-166,61.5,-165.5,62,-165,62.5,-164.5,63,-164,63,-163,63,-162.5,63.5,-161.5,63.5,-161,64,-161.5,64.5,-161,65,-161.5,65,-162.5,64.5,-163,64.5,-163.5,64.5,-165,64.5,-166.5,64.5,-167,65,-168,65.5,-166.5,66,-164.5,66.5,-163.5,66.5,-164,66,-161.5,66,-162.5,66.5,-163.5,67,-164.5,67.5,-165.5,68,-167,68.5,-166,69,-164.5,69,-163,69.5,-163,70,-162,70.5,-161,70.5,-159,71,-158,71,-156.5,71.5,-155,71,-154.5,70.5,-154,71,-152,71,-152.5,70.5,-150.5,70.5,-149.5,70.5,-147.5,70,-145.5,70,-145,70,-143.5,70,-142,70,-141,69.5,-139,69.5,-137.5,69,-136.5,69,-135.5,69.5,-134.5,69.5,-133,69.5,-131.5,70,-130,70,-129,70,-128.5,70,-128,70.5,-127.5,70.5,-126,69.5,-124.5,70,-124.5,69.5,-123,69.5,-122.5,70,-121.5,70,-120,69.5,-117.5,69,-116,69,-115,69,-114,68.5,-115.5,68,-113.5,67.5,-111,68,-110,68,-109,67.5,-108,68,-109,68.5,-108,68.5,-107,68.5,-106,69,-105.5,68.5,-104.5,68,-103,68,-101.5,67.5,-100,68,-98.5,68,-98.5,68.5,-97.5,68.5,-96,68,-96,67.5,-95.5,68,-94.5,68,-94,69,-95.5,69.5,-96.5,70,-96.5,71,-95,72,-94,72,-93,71.5,-91.5,70,-92.5,69.5,-90.5,69.5],[-114,73,-114.5,72.5,-112.5,73,-111,72.5,-110,73,-109,72.5,-108,71.5,-107.5,72,-108.5,73,-107.5,73,-106.5,73,-105.5,72.5,-105,71.5,-104.5,71,-103,70.5,-101,70,-101,69.5,-102.5,69.5,-102,69,-102.5,69,-104,69,-106,69,-107,69,-109,69,-112,68.5,-113.5,68.5,-114,69,-115,69.5,-116,69,-117.5,70,-116.5,70,-115,70,-113.5,70,-112.5,70.5,-114.5,70.5,-116.5,70.5,-118,70.5,-118.5,71,-116,71.5,-117.5,71.5,-119.5,71.5,-118.5,72.5,-118,72.5,-115,73.5,-114,73],[-104.5,73.5,-105.5,73,-107,73.5,-106.5,73.5,-105.5,73.5,-104.5,73.5],[-76.5,73,-77.5,73,-78.5,73,-79.5,72.5,-80,73,-81,73.5,-80.5,74,-78,73.5,-76.5,73],[-86.5,73,-86,72.5,-85,73.5,-82.5,74,-80.5,72.5,-81,72,-79,72.5,-78,73,-75.5,72,-74,72,-74,71.5,-72,71.5,-71,71,-69,70.5,-68,70,-67,69,-69,68.5,-66.5,68,-65,68,-63.5,67,-62,67,-62,66,-64,65,-65,65.5,-66.5,66.5,-68,66.5,-68,65.5,-67,65,-65.5,64.5,-64.5,63.5,-65,62.5,-66.5,63,-69,63.5,-67.5,63,-66.5,62.5,-66,62,-69,62.5,-71,63,-72,63.5,-73.5,64,-75,64.5,-77.5,64,-78.5,64.5,-78,65.5,-76,65.5,-74,65.5,-74.5,66,-74,66.5,-72.5,67.5,-73,67.5,-73.5,68,-75,68.5,-77,69,-76,69,-77.5,70,-78,70,-79,70,-79.5,70,-81.5,69.5,-85,70,-87,70.5,-88.5,70.5,-89.5,71,-88.5,71,-90,71,-90,72,-89.5,73,-88.5,73.5,-86,74,-86.5,73],[-100.5,74,-99,73.5,-97.5,74,-97,73.5,-98,73,-96.5,72.5,-96.5,71.5,-98.5,71.5,-99.5,71.5,-100,71.5,-102.5,72.5,-102.5,73,-100.5,72.5,-101.5,73.5,-100.5,74],[143.5,73,142,73,140,73.5,141,74,142,74,143.5,73.5,143.5,73],[-93,73,-94.5,72,-95.5,72,-96,73,-96,73.5,-95.5,74,-94.5,74,-92.5,74,-90.5,74,-92,73,-93,73],[-120.5,71.5,-123,71,-123.5,71.5,-126,72,-125.5,72,-125,73,-124,73.5,-125,74.5,-121.5,74.5,-120,74,-117.5,74,-116.5,74,-115.5,73.5,-117,73,-119,72.5,-120.5,72,-120.5,71.5],[150.5,75,149.5,74.5,148,75,146,75,146.5,75.5,148,75.5,150.5,75],[-93.5,75,-94,74.5,-95.5,74.5,-97,75,-96.5,75.5,-95,75.5,-94,75.5,-93.5,75],[145,75.5,144.5,75,140.5,75,139,74.5,137,75.5,137.5,76,139,76,141.5,76,145,75.5],[-98.5,76.5,-97.5,76.5,-97.5,75.5,-98,75,-100,75,-101,75,-101,75.5,-102.5,75.5,-102.5,76.5,-101.5,76.5,-100,76.5,-98.5,76.5],[-108,76,-107,76,-106,76,-105.5,75.5,-106.5,75,-109.5,75,-112,74.5,-113.5,74.5,-114,74.5,-112,75,-116.5,75,-117.5,75,-116.5,76,-115.5,76.5,-112.5,76,-111,75.5,-109,75.5,-110.5,76.5,-109.5,77,-108.5,76.5,-108,76],[57.5,70.5,57,70.5,53.5,71,51.5,71.5,51.5,72,52.5,72,52.5,73,54.5,73.5,53.5,74,56,74.5,55.5,75,58,75.5,61,76.5,64.5,76.5,66,77,68,77,69,76.5,68,76,64.5,75.5,61.5,75.5,58.5,74.5,57,73.5,55.5,72.5,55.5,71.5,57.5,70.5],[-94.5,77,-93.5,77,-91.5,77,-90.5,76.5,-91,76,-90,76,-89,75.5,-88,75.5,-86.5,75.5,-85,75.5,-83,76,-81,75.5,-80,75.5,-80,75,-80.5,74.5,-82,74.5,-83,74.5,-86,74.5,-88,74.5,-90,74.5,-92.5,75,-93,75.5,-93,76,-94,76.5,-96,76.5,-97,77,-96.5,77,-94.5,77],[-116,77.5,-116.5,77,-117,76.5,-118,76.5,-120,76,-121.5,76,-123,76,-121,77,-119,77.5,-117.5,77.5,-116,77.5],[-94,77.5,-94.5,77.5,-96,77.5,-96.5,78,-94.5,78,-93.5,77.5,-94,77.5],[-110,77.5,-112,77.5,-113.5,77.5,-112.5,78,-111.5,78,-110,78,-110,77.5],[24.5,78,22.5,77.5,20.5,77.5,21.5,78,21,78.5,23,78.5,23.5,78,24.5,78],[-109.5,78.5,-111,78.5,-112.5,78.5,-111.5,79,-111,79,-109.5,78.5],[-96,78,-97.5,78,-98,78,-98.5,78.5,-98.5,79,-97.5,79,-97,79,-95.5,78.5,-96,78],[-100,78.5,-99.5,78,-101.5,78,-103,78.5,-105,78.5,-104,78.5,-105.5,79,-105.5,79.5,-103.5,79,-101,79,-100,78.5],[105,78.5,99.5,78,101.5,79,102,79.5,103,79.5,105.5,78.5,105,78.5],[18.5,79.5,21.5,79,19,78.5,18.5,78,17.5,77.5,17,77,16,77,14,77.5,14.5,77.5,13,78,11,79,10.5,79.5,13,80,13.5,79.5,15,79.5,15.5,80,17,80,18.5,79.5],[25.5,80.5,27.5,80,26,79.5,23,79.5,20,79.5,20,80,18.5,80,17.5,80.5,20.5,80.5,22,80.5,23,80.5,25.5,80.5],[51,80.5,50,80.5,49,80.5,49,80,47.5,80,46.5,80,47,80.5,45,80.5,47,81,48.5,81,48.5,80.5,49,81,50,81,51.5,80.5,51,80.5],[100,79,98,79,95,79,93.5,79.5,92.5,80,91,80.5,94,81,96,81.5,98,80.5,100,80,100,79],[-87,79.5,-86,79.5,-87,79,-89,78.5,-91,78,-93,78.5,-94,79,-93,79.5,-95,79.5,-96,79.5,-96.5,80,-96,80.5,-95.5,81,-94.5,81,-92.5,81.5,-91,80.5,-89.5,80.5,-88,80.5,-87,79.5],[-68.5,83,-66,83,-63.5,83,-62,82.5,-64.5,82,-67,81.5,-67.5,81.5,-65.5,81.5,-68,81,-69.5,80.5,-71,80,-73,79.5,-74,79.5,-77,79.5,-75.5,79,-76,79,-75.5,78.5,-76.5,78,-78,78,-78.5,77.5,-80,77,-79.5,77,-78,77,-80.5,76,-83,76.5,-86,76.5,-87.5,76.5,-89.5,76.5,-89.5,77,-88,77,-88.5,78,-87.5,78,-85,77.5,-86.5,78,-88,78.5,-87,79,-85.5,79,-85,79.5,-86.5,79.5,-87,80.5,-84,80,-83.5,80,-82,80.5,-84,80.5,-87.5,80.5,-89.5,81,-90,81.5,-91.5,81.5,-91.5,82,-90,82,-89,82,-87,82.5,-85.5,82.5,-84.5,82.5,-83,82.5,-82.5,83,-81,83,-79.5,83,-76.5,83,-75.5,83,-73,83,-70.5,83,-68.5,83],[-27,83.5,-21,82.5,-22.5,82.5,-26.5,82.5,-32,82,-31.5,82,-28,82,-25,82,-23,82,-22,81.5,-23,81,-20.5,81.5,-16,82,-13,81.5,-12,81.5,-16.5,80.5,-17,80.5,-20,80,-17.5,80,-19,79.5,-19.5,79,-19.5,77.5,-18.5,77,-20,77,-21.5,76.5,-20,76,-19.5,75,-20.5,75,-19.5,74.5,-21.5,74,-20.5,74,-21,73.5,-22,73.5,-23.5,73.5,-22.5,72.5,-22.5,72,-24.5,72.5,-25,72.5,-23.5,72,-22,71.5,-22,70.5,-23.5,70.5,-24.5,71,-25.5,71.5,-25,71,-26.5,70,-23.5,70,-22.5,70,-25,69.5,-27.5,68.5,-30.5,68,-32,68,-33,67.5,-34,66.5,-36.5,66,-37,66,-38.5,65.5,-40,65.5,-40.5,65,-40.5,64,-41,63.5,-43,62.5,-42.5,62,-43,61,-43.5,60,-45,60,-46.5,61,-48.5,61,-49,61.5,-50,62.5,-51.5,63.5,-52,64.5,-52.5,65,-53.5,66,-53.5,67,-54,67,-53,68.5,-51.5,68.5,-51,69,-51,70,-52,69.5,-52.5,69.5,-53.5,69.5,-54.5,69.5,-55,70.5,-54.5,71,-53.5,71,-51.5,70.5,-53,71,-54,71.5,-55,71.5,-56,71.5,-54.5,72.5,-55.5,73,-56,73.5,-57.5,74.5,-58.5,75,-58.5,75.5,-61.5,76,-63.5,76,-66,76,-68.5,76,-69.5,76.5,-71.5,77,-69,77.5,-67,77.5,-71,77.5,-73.5,78,-73,78.5,-69.5,79,-65.5,79.5,-65.5,80,-68,80,-67,80.5,-63.5,81,-62,81.5,-62.5,82,-60.5,82,-57,82,-54,82,-53,82,-50.5,82.5,-48,82,-46.5,82,-44.5,81.5,-47,82,-47,82.5,-43.5,83,-40,83,-38.5,83.5,-35,83.5,-27,83.5]];</script>
+<script>
+{
+// ===================== helpers =====================
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fmt = (x, d = 0) => !isFinite(x) ? '—' : Math.abs(x) >= 1e12 ? (x / 1e12).toFixed(1) + ' tn' : Math.abs(x) >= 1e9 ? (x / 1e9).toFixed(x >= 1e10 ? 0 : 1) + ' bn' : Math.abs(x) >= 1e7 ? (x / 1e6).toFixed(x >= 1e8 ? 0 : 1) + ' m' : x.toLocaleString('en-GB', {maximumFractionDigits: d, minimumFractionDigits: d});
+const money = bn => !isFinite(bn) ? '—' : Math.abs(bn) >= 1000 ? '$' + (bn / 1000).toFixed(1) + ' tn' : Math.abs(bn) >= 10 ? '$' + bn.toFixed(0) + ' bn' : '$' + bn.toFixed(1) + ' bn';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ym = t => `${MONTHS[Math.min(11, Math.floor((t % 1) * 12))]} ${Math.floor(t)}`;
+const yrs = x => !isFinite(x) || x > 1e5 ? 'never' : x >= 100 ? fmt(x) + ' yr' : x >= 2 ? x.toFixed(1) + ' yr' : Math.max(1, Math.round(x * 12)) + ' months';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const clone = o => JSON.parse(JSON.stringify(o));
+const {SH, NS, RE, MU, T0} = Model;
+
+// ===================== scenarios =====================
+let P = Model.defaults();
+const HW = {starlink: ['Starlink class', 800, 5, .075], small: ['Small broadband', 300, 3, .05], large: ['Large bus, 2 t', 2000, 20, .05], dc: ['Data-centre class, 6 t', 6000, 100, .017], cube: ['Cubesat', 15, .3, .02]};
+const SM = p => p.ops.find(o => o.name.startsWith('Starmind'));
+const PRESETS = [
+  {t: "Today's plans", d: 'Every announced constellation, including Starmind', f: p => p},
+  {t: 'Without Starmind', d: 'Everyone else as planned', f: p => { p.ops = p.ops.filter(o => !o.name.startsWith('Starmind')); return p; }},
+  {t: 'Starmind lower', d: 'Starmind at 300–600 km', f: p => { const s = SM(p); s.lo = 300; s.hi = 600; return p; }},
+  {t: 'Starmind as data centres', d: '6 t, 100 m² satellites', f: p => { const s = SM(p); Object.assign(s, {mass: 6000, area: 100, dragAM: .017, capex: 30, rev: 8}); return p; }},
+  {t: 'Better housekeeping', d: '99.9% disposal, 99.99% avoidance, 3 cm tracking by 2035', f: p => { p.ops.forEach(o => { if (o.pa > 0) { o.pd = Math.max(o.pd, .999); o.pa = Math.max(o.pa, .9999); } }); p.trackTo = 3; return p; }},
+  {t: 'Orbital-use fee', d: 'Rao et al. path: $63,000 per satellite-year in 2030, rising 14% a year to about $235,000 in 2040, then flat; operators respond', f: p => Object.assign(p, {fee: 63000, feeStart: 2030, feeGrowth: 14, feeStop: 2040, respond: true})},
+  {t: 'Debris removal', d: '100 large dead objects a year from 2030, $30M each', f: p => Object.assign(p, {adr: 100, adrStart: 2030, adrCost: 30})},
+  {t: 'Sudden breakup', d: 'A 9 t dead rocket stage shatters at 850 km in mid-2029', f: p => { p.sched = [{t: 2029.5, alt: 850, M: 9000, label: 'A 9-tonne dead rocket stage shatters'}]; return p; }}];
+const presetP = i => { const p = PRESETS[i].f(Model.defaults()); if (p.feeGrowth > 1) p.feeGrowth /= 100; return p; };
+
+// ===================== sim =====================
+let sim, seed = 1, playing = true, speed = 3, visT = 0, series = [], thr = {}, lastRec = -1, Rnow = [];
+const SPEEDS = [{l: '20 min/s', s: 1200}, {l: '2 h/s', s: 7200}, {l: '0.5 yr/s', y: .5}, {l: '1 yr/s', y: 1}, {l: '2 yr/s', y: 2}, {l: '5 yr/s', y: 5}, {l: '10 yr/s', y: 10}, {l: '25 yr/s', y: 25}];
+function restart() {
+  sim = Model.create(clone(P), seed++);
+  series = []; thr = {}; lastRec = -1; visT = 0; seenEv.clear(); evBudget.clear(); buildGroups();
+  record(); Rnow = sim.successors(); renderOps(); renderAll(); reconcile(true);
+}
+function record() {
+  const T = sim.totals(), A = sim.st.acc;
+  series.push({t: T.t, act: T.act, der: T.der, trk: T.trk, un: T.un, sub: T.sub, total: T.total, bR: T.bR, bRc: T.bRc, org: T.org.slice(), dblNo: T.dblNo, dblAll: T.dblAll, fleet: T.fleet, target: T.target,
+    opAct: T.perOp.map(o => o.a), opLost: Array.from(A.lost), man: A.man.reduce((a, b) => a + b, 0), rev: A.rev, lossCost: A.lossCost, manCost: A.manCost, fees: A.fees, adrCost: A.adrCost, npv: A.npv, launched: sim.st.launched});
+  return T;
+}
+function checkThresholds(T) {
+  const t = T.t, hit = (k, txt) => { if (thr[k] == null) { thr[k] = t; sim.log.push({t, kind: 'thr', txt}); } };
+  if (T.dblNo < 25) hit('ss', 'Threshold: debris is self-sustaining (would double in under 25 years with no satellites)');
+  if (T.bR >= 1 && T.bRc / T.bR > .5) hit('ks', 'Threshold: Kessler syndrome (over one breakup a year, most caused by earlier collisions)');
+  if (T.target > 1000 && T.fleet < .5) hit('fh', 'Threshold: working satellites have fallen below half of plans');
+}
+function advance(years) {
+  let left = years; const dtMax = years > .3 ? .05 : .025;
+  while (left > 1e-12) { const dt = Math.min(dtMax, left); sim.step(dt); left -= dt; const T = sim.totals(); checkThresholds(T); if (T.t - lastRec >= .1 || lastRec < 0) { record(); lastRec = T.t; } }
+}
+const rate = (key, i, w = 1) => { const S = series, a = S[i]; let j = i; while (j > 0 && a.t - S[j].t < w) j--; const b = S[j]; if (a.t - b.t < 1e-6) return Array.isArray(a[key]) ? a[key].map(() => 0) : 0;
+  return Array.isArray(a[key]) ? a[key].map((v, k) => (v - b[key][k]) / (a.t - b.t)) : (a[key] - b[key]) / (a.t - b.t); };
+
+// ===================== UI: transport, presets =====================
+$('#speeds').innerHTML = SPEEDS.map((s, i) => (i === 2 ? '<span class="sep"></span>' : '') + `<button data-i="${i}" title="${s.s ? 'True orbital time' : i === 3 ? 'Default speed' : ''}">${s.l}</button>`).join('');
+const setSpeed = i => { speed = i; $$('#speeds button').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); };
+$('#speeds').onclick = e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.i); };
+const setPlay = v => { playing = v; const b = $('#playBtn'); b.textContent = v ? '❚❚ Pause' : '▶ Play'; b.classList.toggle('on', v); };
+$('#playBtn').onclick = () => setPlay(!playing);
+$('#restartBtn').onclick = () => { (P.sched || []).forEach(e => e.done = false); restart(); };
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button data-i="${i}"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></button>`).join('');
+function applyPreset(i) { P = presetP(i); $$('#presets button').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); syncInputs(); restart(); }
+$('#presets').onclick = e => { const b = e.target.closest('button'); if (b) applyPreset(+b.dataset.i); };
+const markCustom = () => $$('#presets button').forEach(b => b.classList.remove('on'));
+$$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + b.dataset.t)); });
+
+// ===================== operators editor =====================
+const opTotal = o => o.sched[o.sched.length - 1][1], opFull = o => o.sched[o.sched.length - 1][0];
+function setSched(o, total, full) {
+  const s = o.sched, oT = opTotal(o), oF = opFull(o), t0 = s[0][0];
+  if (s.length === 1) { o.sched = full > T0 + .01 && total !== s[0][1] ? [[T0, o.n0], [full, total]] : [[T0, total]]; return; }
+  o.sched = s.map(([t, n], i) => [i === 0 ? t : t0 + (t - t0) * (full - t0) / Math.max(.01, oF - t0), i === 0 ? n : n * (oT > 0 ? total / oT : 1) || (i === s.length - 1 ? total : 0)]);
+}
+const F = [['n0', 'In orbit today (restarts)', 1], ['total', 'Planned total', 1], ['full', 'Full by', 1], ['lo', 'Lowest km', 1], ['hi', 'Highest km', 1], ['inc', 'Inclination °', 1], ['life', 'Design life, yr', 1], ['pd', 'Disposal, %', 100], ['pa', 'Avoidance, %', 100], ['coord', 'Own-fleet collisions left, %', 100],
+  ['mass', 'Mass, kg', 1], ['area', 'Cross-section, m²', 1], ['dragAM', 'Drag area/mass dead', 1], ['shield', 'Shielding stops, mm', 1], ['capex', 'Cost per satellite, $M', 1], ['rev', 'Revenue per year, $M', 1]];
+function renderOps() {
+  const open = new Set($$('#opsList details[open]').map(d => +d.dataset.o));
+  $('#opsList').innerHTML = P.ops.map((o, i) => `<details class="op" data-o="${i}"${open.has(i) ? ' open' : ''}><summary><i style="background:${esc(o.color)}"></i><span>${esc(o.name)}</span><small id="opsum${i}"></small></summary>
+    <div class="g3">
+      <label style="grid-column:1/3">Name<input type="text" data-k="name" value="${esc(o.name)}"></label><label>Colour<input type="color" data-k="color" value="${esc(o.color)}"></label>
+      ${F.map(([k, l, f]) => { const v = k === 'total' ? opTotal(o) : k === 'full' ? +opFull(o).toFixed(1) : +(o[k] * f).toFixed(f === 100 ? 3 : 4);
+        return `<label>${l}<input type="number" data-k="${k}" value="${v}" step="any"${(k === 'lo' || k === 'hi') && o.wts ? ' placeholder="spread"' : ''}></label>`; }).join('')}
+      <label style="grid-column:1/3">Hardware preset<select data-k="hw"><option value="">Choose…</option>${Object.entries(HW).map(([k, h]) => `<option value="${k}">${h[0]}</option>`).join('')}</select></label>
+      <button data-k="del" style="align-self:end">Remove</button>
+    </div>${o.wts ? '<p class="note" style="margin:-4px 0 10px">Spread across altitudes like today\'s population. Set a band to override.</p>' : ''}</details>`).join('');
+  updOpSums();
+}
+function updOpSums() { if (!sim) return; const T = sim.totals(); P.ops.forEach((o, i) => { const el = $('#opsum' + i); if (el && T.perOp[i]) el.textContent = `${fmt(T.perOp[i].a)} / ${fmt(T.perOp[i].tg)}`; }); }
+$('#opsList').addEventListener('change', e => {
+  const el = e.target, d = el.closest('details'); if (!d) return; const i = +d.dataset.o, o = P.ops[i], k = el.dataset.k; let v = el.type === 'number' ? +el.value : el.value; markCustom();
+  if (k === 'hw') { const h = HW[v]; if (!h) return; Object.assign(o, {mass: h[1], area: h[2], dragAM: h[3]}); sim.setOp(i, {mass: h[1], area: h[2], dragAM: h[3]}); renderOps(); return; }
+  if (el.type === 'number' && !isFinite(v)) return renderOps();
+  const fct = (F.find(f => f[0] === k) || [])[2] || 1;
+  if (k === 'total' || k === 'full') { setSched(o, k === 'total' ? Math.max(0, v) : opTotal(o), k === 'full' ? Math.max(T0 + .1, v) : opFull(o)); sim.setOp(i, {sched: clone(o.sched)}); }
+  else if (k === 'n0') { o.n0 = Math.max(0, v); if (o.sched[0][0] <= T0 + 1e-6) o.sched[0][1] = o.n0; restart(); return; }
+  else if (k === 'lo' || k === 'hi') { o[k] = Math.max(200, Math.min(2000, v)); if (o.hi <= o.lo) { if (k === 'lo') o.hi = Math.min(2000, o.lo + 50); else o.lo = Math.max(200, o.hi - 50); } delete o.wts; sim.setOp(i, {lo: o.lo, hi: o.hi}); delete sim.p.ops[i].wts; sim.setOp(i, {}); }
+  else if (k === 'name' || k === 'color') { o[k] = v; sim.setOp(i, {[k]: v}); renderOps(); buildLegend(); return; }
+  else { o[k] = Math.max(0, v / fct); if (k === 'pd' || k === 'pa' || k === 'coord') o[k] = Math.min(1, o[k]); if (k === 'life') o[k] = Math.max(.5, o[k]); sim.setOp(i, {[k]: o[k]}); }
+  renderOps();
+});
+$('#opsList').addEventListener('click', e => { const b = e.target.closest('button[data-k=del]'); if (!b) return; const i = +b.closest('details').dataset.o; P.ops.splice(i, 1); markCustom(); restart(); });
+$('#addOp').onclick = () => { const o = {name: 'New operator', color: '#' + ((Math.random() * 0xffffff) | 0x404040).toString(16).slice(-6), n0: 0, sched: [[T0, 0], [2035, 5000]], lo: 700, hi: 800, inc: 60, life: 6, pd: .97, pa: .999, mass: 500, area: 4, dragAM: .05, shield: 1, capex: 2, rev: .5, coord: .1};
+  P.ops.push(clone(o)); sim.addOp(clone(o)); markCustom(); buildGroups(); renderOps(); buildLegend(); $$('#opsList details').pop().open = true; };
+$('#allHouse').onclick = () => { P.ops.forEach((o, i) => { if (o.pa > 0) { o.pd = Math.max(o.pd, .999); o.pa = Math.max(o.pa, .9999); sim.setOp(i, {pd: o.pd, pa: o.pa}); } }); markCustom(); renderOps(); };
+
+// ===================== physics, policy, economics inputs =====================
+const UNTR = [[4e5, 'Low · 400,000'], [6e5, 'Middle · 600,000'], [1.5e6, 'High · 1.5 million']], SUBC = [[5e7, '50 million'], [1e8, '100 million'], [2.3e8, '230 million']];
+$('#untrChips').innerHTML = UNTR.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
+$('#subChips').innerHTML = SUBC.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join('');
+function syncInputs() {
+  $('#crater').value = P.crater * 100; $('#craterV').textContent = Math.round(P.crater * 100) + '%';
+  $('#mult').value = P.mult; $('#multV').textContent = P.mult.toFixed(1) + '×';
+  $('#killL50').value = P.killL50; $('#l50V').textContent = P.killL50 + ' cm';
+  $$('#untrChips button').forEach(b => b.classList.toggle('on', +b.dataset.v === P.untracked)); $$('#subChips button').forEach(b => b.classList.toggle('on', +b.dataset.v === P.subcm));
+  $('#trackTo').value = P.trackTo; $('#trackYear').value = P.trackYear; $('#trkV').textContent = P.trackTo === 10 ? '10 cm, no change' : `10 → ${P.trackTo} cm by ${P.trackYear}`;
+  for (const k of ['solar', 'expl', 'fragFrag', 'opRule', 'respond']) $('#' + k).checked = P[k];
+  $('#fee').value = P.fee; $('#feeV').textContent = P.fee ? '$' + fmt(P.fee) : 'none'; $('#feeStart').value = P.feeStart; $('#feeStop').value = P.feeStop; $('#feeGrowth').value = +(P.feeGrowth * 100).toFixed(2);
+  $('#adr').value = P.adr; $('#adrV').textContent = P.adr ? fmt(P.adr) : 'none'; $('#adrStart').value = P.adrStart; $('#adrCost').value = P.adrCost;
+  $('#discount').value = +(P.discount * 100).toFixed(2); $('#manCost').value = Math.round(P.manCost * 1e6); $('#manPer').value = P.manPer; $('#manPerV').textContent = fmt(P.manPer);
+  $('#haltBtn').textContent = P.halted ? 'Resume launches' : 'Halt all launches'; $('#haltBtn').classList.toggle('on', P.halted);
+}
+function live(q, re) { Object.assign(P, q); markCustom(); syncInputs(); if (re) restart(); else sim.setParams(q); }
+$('#crater').oninput = e => live({crater: e.target.value / 100});
+$('#mult').oninput = e => live({mult: +e.target.value});
+$('#killL50').oninput = e => live({killL50: +e.target.value});
+$('#untrChips').onclick = e => { const b = e.target.closest('button'); if (b) live({untracked: +b.dataset.v}, true); };
+$('#subChips').onclick = e => { const b = e.target.closest('button'); if (b) live({subcm: +b.dataset.v}, true); };
+$('#trackTo').onchange = e => live({trackTo: +e.target.value});
+const numIn = (id, key, f = 1, lo = -1e12, hi = 1e12, re) => $(id).onchange = e => { const v = +e.target.value; if (isFinite(v)) live({[key]: Math.min(hi, Math.max(lo, v)) * f}, re); else syncInputs(); };
+numIn('#trackYear', 'trackYear', 1, 2027, 2100); numIn('#feeStart', 'feeStart', 1, 2027, 2100); numIn('#feeStop', 'feeStop', 1, 2027, 2150); numIn('#feeGrowth', 'feeGrowth', .01, 0, 30); numIn('#adrStart', 'adrStart', 1, 2027, 2100); numIn('#adrCost', 'adrCost', 1, 0, 1e4);
+numIn('#discount', 'discount', .01, 0, 50); numIn('#manCost', 'manCost', 1e-6, 0, 1e7);
+for (const k of ['solar', 'fragFrag', 'opRule', 'respond']) $('#' + k).onchange = e => live({[k]: e.target.checked});
+$('#expl').onchange = e => live({expl: e.target.checked}, true);
+$('#fee').oninput = e => live({fee: +e.target.value}); $('#adr').oninput = e => live({adr: +e.target.value}); $('#manPer').oninput = e => live({manPer: +e.target.value});
+$('#haltBtn').onclick = () => { live({halted: !P.halted}); sim.log.push({t: sim.st.t, kind: 'manual', txt: P.halted ? 'You halted all launches' : 'You resumed launches'}); };
+$('#trigBtn').onclick = () => sim.trigger('You broke up a satellite');
+
+// ===================== orbit view =====================
+const cv = $('#orbit'), cx = cv.getContext('2d'), box = $('#scopeBox');
+let W = 0, H = 0, DPR = 1, yaw = .6, pitch = .42, zoom = 1, dotSize = 1, dotScale = 500, effScale = 500, groups = [], NCAT = 4;
+const MAXD = 40000, DC = 24000, seenEv = new Map(), evBudget = new Map(), EVC = ['#ff3df0', '#3dffb5', '#ffe23d', '#3db8ff', '#ff8a3d', '#b26bff'], r2d = Math.PI / 180;
+function buildGroups() { NCAT = P.ops.length + 3; groups = Array.from({length: NS * NCAT}, () => []); }
+function buildLegend() { const byOp = $('#byOp').checked;
+  $('#legend').innerHTML = (byOp ? P.ops.map(o => `<span><i style="background:${esc(o.color)}"></i>${esc(o.name)}</span>`).join('') : '<span><i style="background:var(--act)"></i>Working satellites</span>') +
+    '<span><i style="background:var(--der)"></i>Dead satellites and rocket bodies</span><span><i style="background:var(--trk)"></i>Fragments over 10 cm</span><span><i style="background:var(--un)"></i>Fragments 1–10 cm</span><span><i style="background:linear-gradient(90deg,#ff3df0,#3dffb5,#ffe23d)"></i>Recent breakup clouds</span>'; }
+$('#byOp').onchange = buildLegend;
+function mkDot(s, c, ev) {
+  const r = RE + SH[s] + Math.random() * 50, nOp = P.ops.length; let inc, raan, u;
+  if (ev) { inc = ev.inc * r2d + (Math.random() - .5) * .05; raan = ev.raan * r2d + (Math.random() - .5) * .05; u = ev.u * r2d + ev.w * (visT - ev.vt0) + (Math.random() - .5) * .25; }
+  else { inc = (c < nOp ? (P.ops[c].inc || 53) + (Math.random() - .5) * 2 : Math.acos(1 - 2 * Math.random()) / r2d) * r2d; raan = Math.random() * 2 * Math.PI; u = Math.random() * 2 * Math.PI; }
+  const w = Math.sqrt(MU / (r * 1e3) ** 3);
+  return {r, ci: Math.cos(inc), si: Math.sin(inc), cO: Math.cos(raan), sO: Math.sin(raan), u0: u - w * visT, w, ec: ev ? (ev.id % EVC.length) + 1 : 0, bt: ev ? ev.t : -1e9};
+}
+function reconcile(force) {
+  const sh = sim.shells(), nOp = P.ops.length; if (groups.length !== NS * (nOp + 3)) buildGroups();
+  let tot = 0; for (const x of sh) tot += x.act + x.der + x.trk + x.un;
+  let f = Math.max(1, tot / dotScale / MAXD); const cur = effScale / dotScale;
+  if (!force && f > 1 && cur >= f && cur < f * 1.6) f = cur; else if (f > 1) f *= 1.25; effScale = dotScale * f;
+  $('#dotNote').textContent = f > 1.001 ? `Drawing at most ${fmt(MAXD)} dots: each now stands for about ${fmt(effScale)} objects` : '';
+  for (const ev of sim.events) if (!seenEv.has(ev.id)) { ev.w = Math.sqrt(MU / ((RE + ev.alt) * 1e3) ** 3); ev.vt0 = visT; ev.wall = performance.now(); seenEv.set(ev.id, ev); evBudget.set(ev.id, Array.from(ev.dep)); }
+  for (const [id, ev] of seenEv) if ((sim.st.t - ev.t > 3 && performance.now() - ev.wall > 8000) || seenEv.size > 40) { seenEv.delete(id); evBudget.delete(id); }
+  let budget = force ? 1e9 : 1500;
+  for (let s = 0; s < NS; s++) { const want = [...sh[s].actOp, sh[s].der, sh[s].trk, sh[s].un];
+    for (let c = 0; c < nOp + 3; c++) { const g = groups[s * (nOp + 3) + c], n = Math.floor(want[c] / effScale + (g.jit ??= Math.random()));
+      while (g.length < n && budget-- > 0) { let ev = null; if (c >= nOp + 1) for (const [id, b] of evBudget) { const k = s * 2 + (c - nOp - 1); if (b[k] >= effScale * .5) { b[k] -= effScale; ev = seenEv.get(id); break; } } g.push(mkDot(s, c, ev)); }
+      while (g.length > n) { const i = (Math.random() * g.length) | 0; g[i] = g[g.length - 1]; g.pop(); } } }
+}
+let PX, PY, PC, PB, PI;
+new ResizeObserver(() => { DPR = Math.min(2, devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight; cv.width = W * DPR; cv.height = H * DPR; }).observe(box);
+const landV = LAND.map(line => { const a = new Float32Array(line.length / 2 * 3); for (let i = 0; i < line.length / 2; i++) { const lo = line[2 * i] * r2d, la = line[2 * i + 1] * r2d; a[3 * i] = Math.cos(la) * Math.cos(lo); a[3 * i + 1] = Math.sin(la); a[3 * i + 2] = -Math.cos(la) * Math.sin(lo); } return a; });
+function drawOrbit() {
+  if (!W) return; const ctx = cx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const m = Math.min(W, H), f = .46 * m * DC / (RE + 2100) * zoom, ox = W / 2, oy = H / 2 + 8, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const nOp = P.ops.length, byOp = $('#byOp').checked, actC = css('--act');
+  const cols = [...P.ops.map(o => byOp ? o.color : actC), css('--der'), css('--trk'), css('--un'), ...EVC], nc = cols.length, cUn = nOp + 2;
+  let n = 0; for (const g of groups) n += g.length;
+  if (!PX || PX.length < n) { const L = Math.max(n, 1024) * 1.5 | 0; PX = new Float32Array(L); PY = new Float32Array(L); PC = new Uint8Array(L); PB = new Uint8Array(L); PI = new Int32Array(L); }
+  let i = 0; const tNow = sim.st.t;
+  for (let gi = 0; gi < groups.length; gi++) { const c = gi % (nOp + 3);
+    for (const d of groups[gi]) { const u = d.u0 + d.w * visT, cu = Math.cos(u), su = Math.sin(u);
+      const x = d.r * (d.cO * cu - d.sO * su * d.ci), z0 = d.r * (d.sO * cu + d.cO * su * d.ci), y = d.r * su * d.si;
+      const X1 = x * cyw + z0 * syw, Z1 = -x * syw + z0 * cyw, Y2 = y * cp - Z1 * sp, Z2 = y * sp + Z1 * cp, dz = Z2 - DC, dd = X1 * X1 + Y2 * Y2 + dz * dz, tc = -DC * dz / dd;
+      PB[i] = tc > 0 && tc < 1 && DC * DC - DC * DC * dz * dz / dd < RE * RE ? 1 : 0; const k = f / (DC - Z2); PX[i] = ox + X1 * k; PY[i] = oy - Y2 * k;
+      PC[i] = (d.ec && tNow - d.bt < 3) ? nOp + 2 + d.ec : c; i++; } }
+  const sz = 1.6 * dotSize * Math.max(.8, Math.min(1.6, zoom ** .35)), hs = sz / 2, cnt = new Int32Array(2 * nc + 1);
+  for (let j = 0; j < i; j++) cnt[PB[j] * nc + PC[j] + 1]++; for (let b = 0; b < 2 * nc; b++) cnt[b + 1] += cnt[b]; const pos = cnt.slice();
+  for (let j = 0; j < i; j++) PI[pos[PB[j] * nc + PC[j]]++] = j;
+  const plot = (back, alpha) => { for (let ci = 0; ci < nc; ci++) { const b = back * nc + ci; if (cnt[b] === cnt[b + 1]) continue; ctx.fillStyle = cols[ci]; ctx.globalAlpha = alpha * (ci === cUn ? .75 : 1);
+    for (let q = cnt[b]; q < cnt[b + 1]; q++) { const j = PI[q]; ctx.fillRect(PX[j] - hs, PY[j] - hs, sz, sz); } } ctx.globalAlpha = 1; };
+  const Rs = f * RE / Math.sqrt(DC * DC - RE * RE), gr = ctx.createRadialGradient(ox - Rs * .35, oy - Rs * .4, Rs * .1, ox, oy, Rs);
+  gr.addColorStop(0, css('--earth1')); gr.addColorStop(1, css('--earth2')); ctx.beginPath(); ctx.arc(ox, oy, Rs, 0, 7); ctx.fillStyle = gr; ctx.fill();
+  if ($('#surf').checked) { const rot = visT * 7.2921e-5 + 1.2, cr = Math.cos(rot), sr = Math.sin(rot), vis = RE / DC;
+    const proj = (vx, vy, vz) => { const x = vx * cr + vz * sr, z0 = -vx * sr + vz * cr, X1 = x * cyw + z0 * syw, Z1 = -x * syw + z0 * cyw, Y2 = vy * cp - Z1 * sp, Z2 = vy * sp + Z1 * cp, k = f * RE / (DC - Z2 * RE); return [ox + X1 * k, oy - Y2 * k, Z2 > vis]; };
+    ctx.strokeStyle = css('--land'); ctx.lineWidth = 1; ctx.globalAlpha = .75; ctx.beginPath();
+    for (const a of landV) { let pen = false; for (let j = 0; j < a.length; j += 3) { const [px, py, v] = proj(a[j], a[j + 1], a[j + 2]); if (v) { pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; } else pen = false; } }
+    ctx.stroke(); ctx.setLineDash([3, 4]); ctx.beginPath(); let pen = false;
+    for (let lo = 0; lo <= 360; lo += 4) { const la = 76 * r2d, l = lo * r2d, [px, py, v] = proj(Math.cos(la) * Math.cos(l), Math.sin(la), -Math.cos(la) * Math.sin(l)); if (v) { pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; } else pen = false; }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  ctx.beginPath(); ctx.arc(ox, oy, Rs + 1.5, 0, 7); ctx.strokeStyle = actC; ctx.globalAlpha = .25; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+  if ($('#farSide').checked) plot(1, .22); plot(0, 1);
+  if ($('#markB').checked) { const now = performance.now(); let shown = 0;
+    for (const ev of [...seenEv.values()].reverse()) { const age = (now - ev.wall) / 1000; if (age > 5 || shown++ > 10) continue;
+      const r = RE + ev.alt, inc = ev.inc * r2d, raan = ev.raan * r2d, u = ev.u * r2d + ev.w * (visT - ev.vt0);
+      const x = r * (Math.cos(raan) * Math.cos(u) - Math.sin(raan) * Math.sin(u) * Math.cos(inc)), z0 = r * (Math.sin(raan) * Math.cos(u) + Math.cos(raan) * Math.sin(u) * Math.cos(inc)), y = r * Math.sin(u) * Math.sin(inc);
+      const X1 = x * cyw + z0 * syw, Z1 = -x * syw + z0 * cyw, Y2 = y * cp - Z1 * sp, Z2 = y * sp + Z1 * cp, k = f / (DC - Z2);
+      ctx.beginPath(); ctx.arc(ox + X1 * k, oy - Y2 * k, 6 + age * 9, 0, 7); ctx.strokeStyle = EVC[ev.id % EVC.length]; ctx.globalAlpha = Math.max(0, 1 - age / 5); ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; } }
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, yaw, pitch}; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', e => { if (!drag) return; yaw = drag.yaw + (e.clientX - drag.x) * .006; pitch = Math.max(-1.5, Math.min(1.5, drag.pitch + (e.clientY - drag.y) * .006)); });
+cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; }); cv.addEventListener('pointercancel', () => drag = null);
+const setZoom = z => { zoom = Math.max(.6, Math.min(6, z)); $('#zoom').value = zoom; $('#zoomV').textContent = zoom.toFixed(1) + '×'; };
+cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); setZoom(zoom * Math.exp(-e.deltaY * .0015)); }, {passive: false});
+cv.addEventListener('dblclick', e => setZoom(zoom * (e.shiftKey ? 1 / 1.5 : 1.5)));
+$('#zoom').oninput = e => setZoom(+e.target.value);
+$('#dotSize').oninput = e => { dotSize = e.target.value / 100; $('#dotV').textContent = e.target.value + '%'; };
+$('#dotScale').onchange = e => { dotScale = +e.target.value; groups.forEach(g => g.length = 0); reconcile(true); };
+$('#resetView').onclick = () => { yaw = .6; pitch = .42; setZoom(1); };
+
+// ===================== charts =====================
+function Chart(id) { const c = $(id), ch = {c, spec: null, hx: null, tip: c.parentNode.querySelector('.tip')};
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ch.hx = e.clientX - r.left; draw(ch); });
+  c.addEventListener('pointerleave', () => { ch.hx = null; ch.tip.style.display = 'none'; draw(ch); });
+  new ResizeObserver(() => draw(ch)).observe(c); return ch; }
+function sci(v) { if (v === 0) return '0'; const a = Math.abs(v); if (a >= 1e12) return (v / 1e12).toFixed(1) + 'tn'; if (a >= 1e9) return (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'bn'; if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'm'; if (a >= 1e3) return (v / 1e3).toFixed(a >= 1e4 ? 0 : 1) + 'k'; if (a >= 1) return (+v.toPrecision(3)).toString(); return v.toPrecision(2); }
+function niceTicks(a, b, n) { const st0 = (b - a) / n, mag = 10 ** Math.floor(Math.log10(st0)), st = [1, 2, 5, 10].map(m => m * mag).find(m => m >= st0); const out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(+v.toFixed(6)); return out; }
+function draw(ch) {
+  const s = ch.spec, c = ch.c; if (!s) return; const w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = w * dpr; c.height = h * dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const ink = css('--mut'), line = css('--line'), narrow = w < 380, L = narrow ? 42 : 54, R = 10, T = 8, B = 24, pw = w - L - R, ph = h - T - B;
+  const [x0, x1] = s.x, [y0, y1] = s.y, lg = s.log;
+  const fy = v => lg ? T + ph - (Math.log10(Math.max(v, y0)) - Math.log10(y0)) / (Math.log10(y1) - Math.log10(y0)) * ph : T + ph - (v - y0) / (y1 - y0) * ph, fx = v => L + (v - x0) / (x1 - x0) * pw, ix = px => x0 + (px - L) / pw * (x1 - x0);
+  g.font = '11px "B612 Mono",monospace'; g.fillStyle = ink; g.strokeStyle = line; g.lineWidth = 1;
+  const yt = lg ? (() => { const a = []; for (let e = Math.ceil(Math.log10(y0)); e <= Math.floor(Math.log10(y1)); e++) a.push(10 ** e); const st = Math.ceil(a.length / 6); return a.filter((_, i) => i % st === 0); })() : niceTicks(y0, y1, 4);
+  g.textAlign = 'right'; g.textBaseline = 'middle'; for (const v of yt) { const y = fy(v); g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke(); g.fillText(s.yf ? s.yf(v) : sci(v), L - 5, y); }
+  g.textAlign = 'center'; g.textBaseline = 'top'; for (const v of niceTicks(x0, x1, narrow ? 4 : 7)) g.fillText(s.xf ? s.xf(v) : v, fx(v), h - B + 6);
+  if (s.bands) for (const [a, b] of s.bands) { g.fillStyle = css('--act'); g.globalAlpha = .08; g.fillRect(fx(a), T, fx(b) - fx(a), ph); g.globalAlpha = 1; }
+  if (s.hline != null) { g.strokeStyle = css('--g2'); g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, fy(s.hline)); g.lineTo(w - R, fy(s.hline)); g.stroke(); g.setLineDash([]); g.fillStyle = css('--g2'); g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(s.hlabel || '', L + 4, fy(s.hline) - 2); }
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  for (const fn of s.fans || []) { g.beginPath(); fn.lo.forEach((p, i) => i ? g.lineTo(fx(p[0]), fy(p[1])) : g.moveTo(fx(p[0]), fy(p[1]))); for (let i = fn.hi.length - 1; i >= 0; i--) g.lineTo(fx(fn.hi[i][0]), fy(fn.hi[i][1])); g.closePath(); g.fillStyle = fn.c; g.globalAlpha = .2; g.fill(); g.globalAlpha = 1; }
+  if (s.stack) { const base = new Float64Array(s.stack[0].d.length);
+    for (const sr of s.stack) { g.beginPath(); sr.d.forEach((p, i) => { const y = fy(base[i] + p[1]); i ? g.lineTo(fx(p[0]), y) : g.moveTo(fx(p[0]), y); }); for (let i = sr.d.length - 1; i >= 0; i--) g.lineTo(fx(sr.d[i][0]), fy(base[i])); g.closePath(); g.fillStyle = sr.c; g.globalAlpha = .85; g.fill(); g.globalAlpha = 1; sr.d.forEach((p, i) => base[i] += p[1]); } }
+  for (const sr of s.lines || []) { g.beginPath(); let pen = false; g.strokeStyle = sr.c; g.lineWidth = sr.w || 2; if (sr.dash) g.setLineDash(sr.dash);
+    for (const p of sr.d) { if (!isFinite(p[1]) || (lg && p[1] <= 0)) { pen = false; continue; } const X = fx(p[0]), Y = fy(p[1]); pen ? g.lineTo(X, Y) : g.moveTo(X, Y); pen = true; } g.stroke(); g.setLineDash([]); }
+  g.restore();
+  for (const m of s.marks || []) { if (m.x < x0 || m.x > x1) continue; const X = fx(m.x); g.strokeStyle = m.c; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X, T); g.lineTo(X, T + ph); g.stroke(); g.setLineDash([]); }
+  if (ch.hx != null && ch.hx > L && ch.hx < w - R) { const xv = ix(ch.hx); g.strokeStyle = ink; g.beginPath(); g.moveTo(ch.hx, T); g.lineTo(ch.hx, T + ph); g.stroke();
+    const rows = []; for (const sr of (s.lines || []).concat(s.stack || [])) { if (!sr.d.length || sr.hide) continue; let best = sr.d[0]; for (const p of sr.d) if (Math.abs(p[0] - xv) < Math.abs(best[0] - xv)) best = p; rows.push(`<span style="color:${sr.c}">■</span> ${esc(sr.n)}: ${s.tf ? s.tf(best[1]) : sci(best[1])}`); }
+    ch.tip.innerHTML = esc(s.xf ? s.xf(xv) : xv.toFixed(1)) + '<br>' + rows.join('<br>'); ch.tip.style.display = 'block'; const tw = ch.tip.offsetWidth; ch.tip.style.left = Math.min(w - tw - 4, Math.max(4, ch.hx + 12)) + 'px'; ch.tip.style.top = '6px'; }
+}
+const CH = {}; ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'f1', 'f2', 'f3', 'f4', 'k1', 'k2'].forEach(k => CH[k] = Chart('#' + k));
+const leg = (id, items) => $(id).innerHTML = items.map(([n, c, d]) => `<span><i style="background:${esc(c)};${d ? 'height:0;border-top:2px dashed ' + esc(c) : ''}"></i>${esc(n)}</span>`).join('');
+const opBands = () => P.ops.filter(o => !o.wts && opTotal(o) > o.n0 * 1.5).map(o => [o.lo, o.hi]);
+function renderCharts() {
+  const c = {act: css('--act'), der: css('--der'), trk: css('--trk'), un: css('--un'), g1: css('--g1'), g2: css('--g2'), ink: css('--ink'), leg: css('--leg'), ok: css('--ok')};
+  const x0 = T0, x1 = Math.max(2060, Math.ceil((sim.st.t + 3) / 5) * 5), S = series, pick = k => S.map(r => [r.t, r[k]]), yr = v => Math.round(v);
+  const marks = [['ss', c.g1], ['ks', c.g2], ['fh', c.trk]].filter(([k]) => thr[k] != null).map(([k, col]) => ({x: thr[k], c: col}));
+  let ymax = 10; for (const r of S) ymax = Math.max(ymax, r.total, r.sub);
+  CH.c1.spec = {x: [x0, x1], y: [100, 10 ** Math.ceil(Math.log10(ymax * 1.5))], log: true, xf: yr, tf: v => fmt(v), marks, lines: [{n: 'Working satellites', c: c.act, d: pick('act')}, {n: 'Dead hardware', c: c.der, d: pick('der')}, {n: 'Fragments over 10 cm', c: c.trk, d: pick('trk')}, {n: 'Fragments 1–10 cm', c: c.un, d: pick('un')}, {n: 'Debris 1 mm–1 cm', c: c.leg, d: pick('sub'), w: 1, dash: [2, 3]}]};
+  leg('#l1', [['Working', c.act], ['Dead hardware', c.der], ['Over 10 cm', c.trk], ['1–10 cm', c.un], ['1 mm–1 cm', c.leg, 1]]);
+  let bmax = 1; for (const r of S) bmax = Math.max(bmax, r.bR);
+  CH.c2.spec = {x: [x0, x1], y: [.01, 10 ** Math.ceil(Math.log10(bmax * 2))], log: true, xf: yr, tf: v => v.toPrecision(3), hline: 1, hlabel: '1 a year', marks, lines: [{n: 'All breakups', c: c.trk, d: pick('bR')}, {n: 'Caused by earlier collisions', c: c.g2, d: pick('bRc'), dash: [6, 3]}]};
+  leg('#l2', [['All breakups', c.trk], ['Caused by earlier collisions', c.g2, 1], ['Thresholds', c.g1, 1]]);
+  const share = o => S.map(r => [r.t, r.org[o] / Math.max(1, r.org[0] + r.org[1] + r.org[2])]);
+  CH.c3.spec = {x: [x0, x1], y: [0, 1], xf: yr, yf: v => Math.round(v * 100) + '%', tf: v => (v * 100).toFixed(1) + '%', stack: [{n: 'Legacy', c: c.leg, d: share(0)}, {n: 'First collision', c: c.g1, d: share(1)}, {n: 'Later generations', c: c.g2, d: share(2)}]};
+  leg('#l3', [['Legacy (today plus explosions)', c.leg], ['First collision', c.g1], ['Later generations', c.g2]]);
+  const sh = sim.shells(), den = k => sh.map(s => [s.h + 25, s[k] / s.vol]); let dmax = 1e-9; sh.forEach(s => dmax = Math.max(dmax, (s.act + s.der + s.trk + s.un) / s.vol));
+  CH.c4.spec = {x: [200, 2000], y: [1e-9, 10 ** Math.ceil(Math.log10(dmax * 2))], log: true, xf: v => v + ' km', tf: v => v.toExponential(2), bands: opBands(), lines: [{n: 'Working', c: c.act, d: den('act')}, {n: 'Dead hardware', c: c.der, d: den('der')}, {n: 'Over 10 cm', c: c.trk, d: den('trk')}, {n: '1–10 cm', c: c.un, d: den('un')}]};
+  leg('#l4', [['Working', c.act], ['Dead hardware', c.der], ['Over 10 cm', c.trk], ['1–10 cm', c.un]]);
+  let rmax = 10; Rnow.forEach(v => rmax = Math.max(rmax, v));
+  CH.c5.spec = {x: [200, 2000], y: [1e-3, 10 ** Math.ceil(Math.log10(rmax * 2))], log: true, xf: v => v + ' km', tf: v => v.toPrecision(3), hline: 1, hlabel: 'Replaces itself', bands: opBands(), lines: [{n: 'Successors per fragment', c: c.g2, d: Rnow.map((v, i) => [SH[i] + 25, v])}]};
+  leg('#l5', [['Successors per fragment', c.g2], ['1: self-replacement', c.g2, 1]]);
+  // operators and economics
+  const nO = P.ops.length; let amax = 1; S.forEach(r => amax = Math.max(amax, r.act));
+  CH.c6.spec = {x: [x0, x1], y: [0, amax * 1.1], xf: yr, tf: v => fmt(v), stack: P.ops.map((o, k) => ({n: o.name, c: o.color, d: S.map(r => [r.t, r.opAct[k] || 0])}))};
+  leg('#l6', P.ops.map(o => [o.name, o.color]));
+  const step = Math.max(1, Math.floor(S.length / 300)), idx = []; for (let i = 0; i < S.length; i += step) idx.push(i); if (idx[idx.length - 1] !== S.length - 1) idx.push(S.length - 1);
+  const lostR = idx.map(i => [S[i].t, rate('opLost', i)]); let lmax = 1; lostR.forEach(([, a]) => a.forEach(v => lmax = Math.max(lmax, v)));
+  CH.c7.spec = {x: [x0, x1], y: [.1, 10 ** Math.ceil(Math.log10(lmax * 2))], log: true, xf: yr, tf: v => fmt(v, 1), lines: P.ops.map((o, k) => ({n: o.name, c: o.color, d: lostR.map(([t, a]) => [t, a[k]])}))};
+  leg('#l7', P.ops.map(o => [o.name, o.color]));
+  const er = k => idx.map(i => [S[i].t, rate(k, i) / 1000]), rev = er('rev'), deb = idx.map(i => [S[i].t, (rate('lossCost', i) + rate('manCost', i)) / 1000]), adr = er('adrCost'), fee = er('fees');
+  let emax = .1; [rev, deb, adr, fee].forEach(a => a.forEach(p => emax = Math.max(emax, p[1])));
+  CH.c8.spec = {x: [x0, x1], y: [0, emax * 1.1], xf: yr, tf: v => money(v), yf: v => '$' + sci(v), lines: [{n: 'Revenue', c: c.ok, d: rev}, {n: 'Debris costs to operators', c: c.trk, d: deb}, {n: 'Removal spending', c: c.der, d: adr}, {n: 'Fees collected', c: c.g2, d: fee, dash: [5, 3]}]};
+  leg('#l8', [['Revenue', c.ok], ['Debris costs to operators', c.trk], ['Removal spending', c.der], ['Fees collected', c.g2, 1]]);
+  const man = idx.map(i => [S[i].t, rate('man', i)]); let mmax = 10; man.forEach(p => mmax = Math.max(mmax, p[1]));
+  CH.c9.spec = {x: [x0, x1], y: [1e3, 10 ** Math.ceil(Math.log10(mmax * 2))], log: true, xf: yr, tf: v => fmt(v), lines: [{n: 'Manoeuvres a year', c: c.act, d: man}]};
+  leg('#l9', [['Manoeuvres a year', c.act]]);
+  ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'].forEach(k => draw(CH[k]));
+}
+
+// ===================== panels =====================
+function statusOf(T) {
+  if (T.target > 1000 && T.fleet < .5) return ['Fleet collapse', '--bad', 'Working satellites are below half of plans: losses outrun replacement.'];
+  if (T.bR >= 1 && T.bRc / T.bR > .5) return ['Kessler syndrome', '--bad', 'Over one breakup a year, most caused by fragments of earlier collisions.'];
+  if (T.dblNo < 25) return ['Self-sustaining', '--warn', `Even with every satellite gone, debris would double in ${yrs(T.dblNo)}.`];
+  if (T.dblAll < 25) return ['Fast growth', '--warn', `Debris is doubling every ${yrs(T.dblAll)} while satellites feed it.`];
+  return ['Slow burn', '--ok', isFinite(T.dblAll) ? `Debris growth is slow: doubling time ${yrs(T.dblAll)}.` : 'Debris is not growing from collisions.'];
+}
+const kpiHTML = a => a.map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join('');
+function renderPanels() {
+  const T = sim.totals(), t = T.t, st = sim.st, A = st.acc, i = series.length - 1;
+  $('#clock').firstChild.nodeValue = t.toFixed(1); $('#clockSub').textContent = ym(t);
+  const [b, col, txt] = statusOf(T), bd = $('#badge'); bd.textContent = b; bd.style.color = css(col); $('#badgeTxt').textContent = txt;
+  const Rm = Math.max(...Rnow), lostY = i > 0 ? rate('opLost', i).reduce((a, v) => a + v, 0) : 0;
+  $('#kpis').innerHTML = kpiHTML([['Working satellites', fmt(T.act)], ['Working vs plans', T.target > 1000 ? Math.round(T.fleet * 100) + '%' : '—'], ['Debris over 1 cm', fmt(T.frag)], ['Breakups a year', T.bR < 10 ? T.bR.toFixed(2) : fmt(T.bR)], ['Satellites lost a year', fmt(lostY, lostY < 10 ? 1 : 0)], ['Debris doubling, no satellites', yrs(T.dblNo)], ['Highest successors per fragment', Rm.toFixed(Rm < 10 ? 2 : 0)]]);
+  const manY = i > 0 ? rate('man', i) : 0;
+  $('#ekpis').innerHTML = kpiHTML([['Industry value to date', money(A.npv / 1000)], ['Revenue to date', money(A.rev / 1000)], ['Lost satellites, replacement cost', money(A.lossCost / 1000)], ['Manoeuvres a year', fmt(manY)], ['Manoeuvre costs to date', money(A.manCost / 1000)], ['Removal spending', money(A.adrCost / 1000)], ['Fees collected', money(A.fees / 1000)], ['Fee now, per satellite-year', T.fee ? '$' + fmt(T.fee) : 'none']]);
+  const yv = k => thr[k] != null ? thr[k].toFixed(1) : 'not yet';
+  $('#state').innerHTML = [['Date', ym(t)], ['Working satellites', fmt(T.act)], ['Planned now', fmt(T.target)], ['Dead satellites and rocket bodies', fmt(T.der)], ['Fragments over 10 cm', fmt(T.trk)], ['Fragments 1–10 cm', fmt(T.un)], ['Debris 1 mm–1 cm', fmt(T.sub)],
+    ['Smallest tracked object', (T.track * 100).toFixed(1) + ' cm'], ['Breakups a year (expected)', T.bR < 10 ? T.bR.toPrecision(3) : fmt(T.bR)], ['Share caused by earlier collisions', T.bR > 0 ? Math.round(T.bRc / T.bR * 100) + '%' : '—'],
+    ['Debris doubling, with traffic', yrs(T.dblAll)], ['Debris doubling, satellites removed', yrs(T.dblNo)], ['Launched since 2026', fmt(st.launched)], ['Satellites lost to collisions', fmt(A.lost.reduce((a, b) => a + b, 0))], ['Objects removed by policy', fmt(A.adrN)],
+    ['Self-sustaining from', yv('ss')], ['Kessler syndrome from', yv('ks')], ['Fleet below half from', yv('fh')], ['Industry value to date', money(A.npv / 1000)], ['Old-hardware explosions a year', (sim.expRate * T.DL).toFixed(2)],
+    ['Launches', P.halted ? 'halted by you' : `${st.opOK.reduce((a, o) => a + o.filter(x => !x).length, 0)} operator-shells closed`]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#scopeStatus').innerHTML = `Low Earth orbit, <b>${ym(t)}</b>. <b>${fmt(T.act)}</b> working satellites of <b>${fmt(T.target)}</b> planned. <b>${fmt(T.total)}</b> objects over 1 cm.`;
+  updOpSums();
+}
+function renderWho() {
+  const A = sim.st.acc, T = sim.totals(), nO = P.ops.length, cause = P.ops.map((_, o) => A.left[o] + A.shed[o]), lost = Array.from(A.lost).slice(0, nO);
+  const cs = cause.reduce((a, b) => a + b, 0) || 1, ls = lost.reduce((a, b) => a + b, 0) || 1;
+  $('#whoBars').innerHTML = `<div class="r hd"><span></span><span style="text-align:right">Share of debris left behind</span><span>Share of satellites lost</span></div>` + P.ops.map((o, k) => { const a = cause[k] / cs * 100, b = lost[k] / ls * 100;
+    return `<div class="r"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(o.color)};margin-right:6px"></i>${esc(o.name)}</span><div class="bL"><i style="width:${a.toFixed(1)}%"></i><em>${a.toFixed(1)}%</em></div><div class="bR"><i style="width:${b.toFixed(1)}%"></i><em>${b.toFixed(1)}%</em></div></div>`; }).join('');
+  $('#opTable tbody').innerHTML = P.ops.map((o, k) => `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${esc(o.color)};margin-right:6px"></i>${esc(o.name)}</td><td class="n">${fmt(T.perOp[k].a)}</td><td class="n">${fmt(T.perOp[k].tg)}</td><td class="n">${fmt(A.left[k])}</td><td class="n">${fmt(A.shed[k])}</td><td class="n">${fmt(A.lost[k])}</td><td class="n">${(A.lost[k] * o.capex / 1000).toFixed(2)}</td><td class="n">${fmt(A.man[k])}</td><td class="n">${Math.round(sim.st.resp[k] * 100)}%</td></tr>`).join('');
+}
+let logSig = '';
+function renderLog() { const f = $('#logF').value, L = sim.log, sig = L.length + '|' + f + '|' + (L.length ? L[L.length - 1].t : 0); if (sig === logSig) return; logSig = sig;
+  const out = []; for (let i = L.length - 1; i >= 0 && out.length < 300; i--) { const e = L[i]; if (f && e.kind !== f && !(f === 'manual' && e.kind === 'break')) continue; out.push(`<div class="k-${e.kind}"><span class="y">${e.t.toFixed(1)}</span><span>${esc(e.txt)}</span></div>`); }
+  $('#log').innerHTML = out.join('') || '<div><span class="y"></span><span class="mut">Nothing yet.</span></div>'; }
+$('#logF').onchange = () => { logSig = ''; renderLog(); };
+function renderShells() { const sh = sim.shells();
+  $('#shellT tbody').innerHTML = sh.slice().reverse().map((s, j) => { const i = NS - 1 - j;
+    return `<tr><td class="num">${s.h}–${s.h + 50}</td><td class="n">${fmt(s.act)}</td><td class="n">${fmt(s.der)}</td><td class="n">${fmt(s.trk)}</td><td class="n">${fmt(s.un)}</td><td class="n">${fmt(s.sub)}</td><td class="n" style="${Rnow[i] > 1 ? 'color:var(--g2)' : ''}">${(Rnow[i] || 0).toPrecision(2)}</td><td class="n">${s.loss < 1e-4 ? '<0.01%' : (s.loss * 100).toPrecision(2) + '%'}</td><td>${P.halted ? 'Halted' : s.open ? 'Open' : 'Some stopped'}</td></tr>`; }).join(''); }
+function renderAll() { Rnow = sim.successors(); renderPanels(); renderCharts(); renderLog(); renderShells(); renderWho(); }
+
+// ===================== main loop =====================
+let lastF = performance.now(), lastUI = 0, lastTbl = 0, lastRec2 = 0;
+function frame(now) { try { frameInner(now); } catch (e) { console.error(e); } requestAnimationFrame(frame); }
+function frameInner(now) {
+  const rd = Math.min(.1, (now - lastF) / 1000); lastF = now;
+  if (playing) { const sp = SPEEDS[speed]; if (sp.s) { advance(sp.s * rd / 3.15576e7); visT += sp.s * rd; } else { advance(sp.y * rd); visT += 1200 * rd; } }
+  if (now - lastRec2 > 90) { reconcile(); lastRec2 = now; }
+  drawOrbit();
+  if (now - lastUI > 250) { lastUI = now; renderPanels(); renderLog(); if (now - lastTbl > 1000) { lastTbl = now; Rnow = sim.successors(); renderShells(); renderWho(); } renderCharts(); music.update(); }
+}
+
+// ===================== theme, music =====================
+$('#themeBtn').onclick = () => { const r = document.documentElement, dark = getComputedStyle(r).colorScheme.includes('dark'); r.dataset.theme = dark ? 'light' : 'dark'; $('#themeBtn').textContent = dark ? 'Dark theme' : 'Light theme'; renderCharts(); drawEns(); drawCmp(); };
+const music = (() => { let ac = null, master, filt, on = false, timer = null, voices = [], dly; const scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+  function start() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = +$('#vol').value * .5; filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; filt.Q.value = 4;
+    dly = ac.createDelay(1.5); const fb = ac.createGain(); dly.delayTime.value = .48; fb.gain.value = .45; dly.connect(fb); fb.connect(dly); filt.connect(master); dly.connect(master); master.connect(ac.destination);
+    [55, 82.41, 110, 164.81].forEach((fq, i) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = fq; o.detune.value = (i - 1.5) * 6; g.gain.value = .12; l.frequency.value = .05 + i * .03; lg.gain.value = .06; l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(filt); o.start(); l.start(); voices.push(o, l); });
+    const pluck = () => { if (!on) return; const T = sim.totals(), tense = Math.min(1, Math.log10(1 + T.bR) / 2), o = ac.createOscillator(), g = ac.createGain(), n = scale[(Math.random() * scale.length) | 0] + (tense > .5 && Math.random() < .5 ? 1 : 0);
+      o.type = 'sine'; o.frequency.value = 220 * 2 ** (n / 12); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.09, ac.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + 2.5); o.connect(g); g.connect(master); g.connect(dly); o.start(); o.stop(ac.currentTime + 2.6);
+      timer = setTimeout(pluck, (2600 - 1800 * tense) * (.5 + Math.random())); }; pluck(); }
+  function stop() { voices.forEach(v => { try { v.stop(); } catch (e) {} }); voices = []; clearTimeout(timer); if (master) master.disconnect(); }
+  return {toggle() { on = !on; try { on ? start() : stop(); } catch (e) { on = false; } const b = $('#musicBtn'); b.textContent = on ? '♪ Music on' : '♪ Music off'; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); },
+    vol(v) { if (master) master.gain.value = v * .5; }, update() { if (!on || !filt) return; const T = sim.totals(); filt.frequency.setTargetAtTime(500 + 2500 * Math.min(1, Math.log10(1 + T.bR) / 2), ac.currentTime, 1); }}; })();
+$('#musicBtn').onclick = () => music.toggle(); $('#vol').oninput = e => music.vol(+e.target.value);
+
+// ===================== worker =====================
+let worker = null; const jobs = {}; let jobId = 0;
+function getWorker() { if (worker) return worker;
+  const src = 'const RHO=' + JSON.stringify(RHO) + ';\n' + $('#modelSrc').textContent + '\n' + $('#workerSrc').textContent;
+  try { worker = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'}))); } catch (e) { worker = null; return null; }
+  worker.onmessage = e => { const d = e.data, j = jobs[d.id]; if (!j) return; if (d.type === 'prog') j.prog(d.done, d.n); else { delete jobs[d.id]; j.done(d); } };
+  worker.onerror = e => { Object.values(jobs).forEach(j => j.done({type: 'error', msg: e.message})); for (const k in jobs) delete jobs[k]; };
+  return worker; }
+function runJob(msg, prog, done) { const w = getWorker(); if (!w) return done({type: 'error', msg: 'Background workers are not available here'}); const id = ++jobId; jobs[id] = {prog, done}; w.postMessage(Object.assign({id}, msg)); return id; }
+const stopJobs = () => { if (worker) worker.postMessage({type: 'stop'}); };
+
+// ===================== ensembles =====================
+let ens = null;
+const pctl = (a, q) => { const b = a.filter(x => isFinite(x)).sort((x, y) => x - y); if (!b.length) return NaN; const i = (b.length - 1) * q, lo = Math.floor(i); return b[lo] + (b[Math.min(b.length - 1, lo + 1)] - b[lo]) * (i - lo); };
+const yearStat = (rs, k) => { const v = rs.map(r => r[k]), n = v.filter(x => x != null).length; if (n * 2 <= v.length) return {med: null, n, N: v.length}; const vv = v.map(x => x == null ? Infinity : x).sort((a, b) => a - b); return {med: vv[Math.floor((vv.length - 1) / 2)], p10: vv[Math.floor((vv.length - 1) * .1)], p90: vv[Math.ceil((vv.length - 1) * .9)], n, N: v.length}; };
+function fanOf(rs, k) { const t = rs[0].t; return {t, lo: t.map((_, i) => pctl(rs.map(r => r[k][i]), .1)), mid: t.map((_, i) => pctl(rs.map(r => r[k][i]), .5)), hi: t.map((_, i) => pctl(rs.map(r => r[k][i]), .9))}; }
+$('#eRun').onclick = () => { if ($('#eRun').disabled) return; $('#eRun').disabled = true; const n = +$('#eN').value, years = +$('#eY').value; $('#eTxt').textContent = 'Starting…';
+  runJob({type: 'ens', p: clone(P), n, years, dt: .1, unc: $('#eUnc').checked, seed0: 1000}, (d, N) => { $('#eProg').style.width = d / N * 100 + '%'; $('#eTxt').textContent = `${d} of ${N} runs`; },
+    d => { $('#eRun').disabled = false; if (d.type !== 'done') { $('#eTxt').textContent = d.type === 'error' ? d.msg : 'Stopped'; return; } ens = {res: d.res, unc: $('#eUnc').checked, n, years}; $('#eTxt').textContent = `Done: ${n} runs, ${years} years`; drawEns(); }); };
+$('#eStop').onclick = stopJobs;
+function drawEns() { if (!ens) return; const rs = ens.res, c = {act: css('--act'), trk: css('--trk'), g2: css('--g2'), ok: css('--ok')};
+  const fan = (k, col, id, log, tf) => { const f = fanOf(rs, k), mx = Math.max(...f.hi.filter(isFinite), 1), mn = Math.min(...f.lo.filter(x => x > 0), mx);
+    CH[id].spec = {x: [f.t[0], f.t[f.t.length - 1]], y: log ? [10 ** Math.floor(Math.log10(Math.max(1e-2, mn * .8))), 10 ** Math.ceil(Math.log10(mx * 1.5))] : [Math.min(0, ...f.lo), mx * 1.1], log, xf: v => Math.round(v), tf,
+      fans: [{c: col, lo: f.t.map((t, i) => [t, f.lo[i]]), hi: f.t.map((t, i) => [t, f.hi[i]])}], lines: [{n: 'Median', c: col, d: f.t.map((t, i) => [t, f.mid[i]])}, {n: '10th percentile', c: col, d: f.t.map((t, i) => [t, f.lo[i]]), w: .5, hide: false}, {n: '90th percentile', c: col, d: f.t.map((t, i) => [t, f.hi[i]]), w: .5}]}; draw(CH[id]); };
+  fan('frag', c.trk, 'f1', true, v => fmt(v)); fan('act', c.act, 'f2', true, v => fmt(v)); fan('bR', c.g2, 'f3', true, v => v.toPrecision(3)); fan('npv', c.ok, 'f4', false, v => money(v));
+  const ys = k => { const s = yearStat(rs, k); return s.med == null ? `Never in ${s.N - s.n} of ${s.N} runs` : `${Math.floor(s.med)} <span class="mut small">(${Math.floor(s.p10)}–${isFinite(s.p90) ? Math.floor(s.p90) : 'never'})</span>`; };
+  const last = k => pctl(rs.map(r => r[k][r[k].length - 1]), .5);
+  $('#ePct').innerHTML = kpiHTML([['Self-sustaining, median (80% range)', ys('ss')], ['Kessler syndrome', ys('ks')], ['Fleet below half', ys('fh')], [`Debris over 1 cm in ${rs[0].t[rs[0].t.length - 1]}, median`, fmt(last('frag'))], ['Industry value, median', money(last('npv'))]]); }
+
+// ===================== tornado =====================
+const TVARS = () => { const base = clone(P), mk = (name, fl, fh, ll, hl) => { const lo = clone(base), hi = clone(base); fl(lo); fh(hi); return {name, lo, hi, ll, hl}; }, sm = p => SM(p) || {};
+  const v = [mk('Untracked debris today', p => p.untracked = 4e5, p => p.untracked = 1.2e6, '400k', '1.2m'), mk('Breakup multiplier', p => p.mult = .7, p => p.mult = 3, '0.7×', '3×'), mk('Cratering debris', p => p.crater = .5, p => p.crater = 1.5, '50%', '150%'),
+    mk('Kill size L₅₀', p => p.killL50 = 3, p => p.killL50 = 10, '3 cm', '10 cm'), mk('Disposal failures, all operators', p => p.ops.forEach(o => o.pd = 1 - (1 - o.pd) / 2), p => p.ops.forEach(o => o.pd = Math.max(0, 1 - (1 - o.pd) * 2)), '÷2', '×2'),
+    mk('Avoidance failures, all operators', p => p.ops.forEach(o => o.pa = 1 - (1 - o.pa) / 3), p => p.ops.forEach(o => o.pa = Math.max(0, 1 - (1 - o.pa) * 3)), '÷3', '×3'),
+    mk('Satellite cross-section, all', p => p.ops.forEach(o => o.area *= .5), p => p.ops.forEach(o => o.area *= 3), '×0.5', '×3'), mk('Tracking by 2035', p => p.trackTo = 3, p => p.trackTo = 10, '3 cm', '10 cm'),
+    mk('Fragments hit fragments', p => p.fragFrag = false, p => p.fragFrag = true, 'off', 'on'), mk('Solar cycle', p => p.solar = false, p => p.solar = true, 'off', 'on'),
+    mk('Debris removal', p => p.adr = 0, p => { p.adr = 200; p.adrStart = 2030; }, 'none', '200/yr'), mk('Orbital-use fee with response', p => p.fee = 0, p => Object.assign(p, {fee: 63000, feeStart: 2030, feeGrowth: .14, feeStop: 2040, respond: true}), 'none', 'Rao et al. path')];
+  if (SM(base)) v.unshift(mk('Starmind size', p => { const s = sm(p); s.sched = s.sched.map(([t, n]) => [t, n / 2]); }, p => { const s = sm(p); s.sched = s.sched.map(([t, n]) => [t, n * 2]); }, '500k', '2m'),
+    mk('Starmind band', p => { const s = sm(p); s.lo = 300; s.hi = 600; }, p => { const s = sm(p); s.lo = 700; s.hi = 1200; }, '300–600', '700–1,200'));
+  return v; };
+$('#tRun').onclick = () => { if ($('#tRun').disabled) return; $('#tRun').disabled = true; const metric = $('#tMetric').value, vars = TVARS(); $('#tTxt').textContent = 'Running…';
+  runJob({type: 'torn', p: clone(P), vars, metric, years: 52, dt: .1}, (d, N) => { $('#tProg').style.width = d / N * 100 + '%'; $('#tTxt').textContent = `${d} of ${N} assumptions`; },
+    d => { $('#tRun').disabled = false; if (d.type !== 'done') { $('#tTxt').textContent = d.type === 'error' ? d.msg : 'Stopped'; return; } $('#tTxt').textContent = 'Done'; drawTorn(d, metric); }); };
+function drawTorn(d, metric) {
+  const f = metric === 'ks' ? v => v >= T0 + 51.9 ? 'after 2078' : v.toFixed(0) : metric === 'npv' ? v => money(v) : v => fmt(v), base = d.base;
+  const rows = d.res.map(r => ({...r, sw: Math.abs(r.hi - r.lo)})).sort((a, b) => b.sw - a.sw);
+  let mn = base, mx = base; rows.forEach(r => { mn = Math.min(mn, r.lo, r.hi); mx = Math.max(mx, r.lo, r.hi); });
+  const lg = metric !== 'ks' && metric !== 'npv' && mn > 0, tx = v => lg ? Math.log10(Math.max(v, 1e-9)) : v, a = tx(mn), b = tx(mx), X = v => (b > a ? (tx(v) - a) / (b - a) : .5) * 100;
+  $('#torn').innerHTML = `<div class="r small mut"><span></span><span>Base case: <b class="num">${f(base)}</b>${lg ? ' · log scale' : ''}. <span style="color:var(--der)">■</span> low setting, <span style="color:var(--trk)">■</span> high setting.</span></div>` + rows.map(r => { const x0 = X(Math.min(r.lo, base)), x1 = X(Math.max(r.lo, base)), y0 = X(Math.min(r.hi, base)), y1 = X(Math.max(r.hi, base));
+    return `<div class="r"><span>${esc(r.name)}<br><span class="small mut"><span style="color:var(--der)">${esc(r.ll)}</span>: ${f(r.lo)} · <span style="color:var(--trk)">${esc(r.hl)}</span>: ${f(r.hi)}</span></span><div class="b"><i style="left:${x0}%;width:${Math.max(.4, x1 - x0)}%;background:var(--der);opacity:.9"></i><i style="left:${y0}%;width:${Math.max(.4, y1 - y0)}%;background:var(--trk);opacity:.65"></i><span class="mid" style="left:${X(base)}%"></span></div></div>`; }).join(''); }
+
+// ===================== comparison =====================
+let saved = [], cmp = null;
+function renderSaved() { $('#cList').innerHTML = saved.map((s, i) => `<button data-i="${i}" title="Remove">${esc(s.name)} ✕</button>`).join('') || '<span class="small mut">No saved scenarios yet. Tip: pick a scenario button at the top, then save it.</span>'; }
+$('#cSave').onclick = () => { let name = $('#cName').value.trim() || $('#presets button.on b')?.textContent || 'Custom setup'; const base = name; let k = 2; while (saved.some(s => s.name === name)) name = `${base} (${k++})`; saved.push({name, p: clone(P)}); $('#cName').value = ''; renderSaved(); };
+$('#cList').onclick = e => { const b = e.target.closest('button'); if (!b) return; saved.splice(+b.dataset.i, 1); renderSaved(); };
+$('#cRun').onclick = () => { if (!saved.length || $('#cRun').disabled) { $('#cTxt').textContent = 'Save at least one scenario first'; return; } $('#cRun').disabled = true; const n = Math.min(+$('#eN').value, 50), years = +$('#eY').value, out = []; let k = 0;
+  const next = () => { if (k >= saved.length) { $('#cRun').disabled = false; cmp = {res: out, years}; $('#cTxt').textContent = `Done: ${saved.length} scenarios × ${n} runs`; renderCmp(); return; }
+    runJob({type: 'ens', p: saved[k].p, n, years, dt: .1, unc: $('#eUnc').checked, seed0: 1000}, d => { $('#cProg').style.width = (k + d / n) / saved.length * 100 + '%'; $('#cTxt').textContent = `${saved[k].name}: ${d} of ${n}`; },
+      d => { if (d.type !== 'done') { $('#cRun').disabled = false; $('#cTxt').textContent = d.type === 'error' ? d.msg : 'Stopped'; return; } out.push({name: saved[k].name, res: d.res}); k++; next(); }); };
+  next(); };
+$('#cStop').onclick = stopJobs;
+const CMPC = ['#6fd3ff', '#ff3d8b', '#ffb03b', '#46d39a', '#b98bff', '#ff7b5a', '#e7edf7', '#8d9ac0'];
+function renderCmp() { if (!cmp) return;
+  const at = (rs, k, y) => { const i = rs[0].t.indexOf(y); return i < 0 ? NaN : pctl(rs.map(r => r[k][i]), .5); }, yv = (rs, k) => { const s = yearStat(rs, k); return s.med == null ? 'Never' : Math.floor(s.med); };
+  $('#cTable tbody').innerHTML = cmp.res.map((s, i) => { const rs = s.res, L = rs[0].t.length - 1;
+    return `<tr><td><span style="color:${CMPC[i % 8]}">■</span> ${esc(s.name)}</td><td class="n">${yv(rs, 'ss')}</td><td class="n">${yv(rs, 'ks')}</td><td class="n">${yv(rs, 'fh')}</td><td class="n">${fmt(at(rs, 'frag', 2050))}</td><td class="n">${fmt(at(rs, 'frag', 2075))}</td><td class="n">${fmt(at(rs, 'lost', 2050))}</td><td class="n">${money(pctl(rs.map(r => r.npv[L]), .5))}</td><td class="n">${money(pctl(rs.map(r => r.adr), .5))}</td><td class="n">${money(pctl(rs.map(r => r.fees), .5))}</td></tr>`; }).join('');
+  drawCmp(); }
+function drawCmp() { if (!cmp) return; const mk = (k, id) => { let mx = 1, mn = Infinity; const lines = cmp.res.map((s, i) => { const f = fanOf(s.res, k); f.mid.forEach(v => { mx = Math.max(mx, v); if (v > 0) mn = Math.min(mn, v); }); return {n: s.name, c: CMPC[i % 8], d: f.t.map((t, j) => [t, f.mid[j]])}; });
+    CH[id].spec = {x: [lines[0].d[0][0], lines[0].d[lines[0].d.length - 1][0]], y: [10 ** Math.floor(Math.log10(Math.max(1, mn * .8))), 10 ** Math.ceil(Math.log10(mx * 1.5))], log: true, xf: v => Math.round(v), tf: v => fmt(v), lines}; draw(CH[id]); };
+  mk('frag', 'k1'); mk('act', 'k2'); leg('#kl', cmp.res.map((s, i) => [s.name, CMPC[i % 8]])); }
+
+// ===================== starting point =====================
+function renderCheck() {
+  const m = Model.create(Object.assign(Model.defaults(), {untracked: P.untracked, subcm: P.subcm}), 3); m.step(.001);
+  const T = m.totals(), sh = m.shells(), R = m.st.rates, starI = m.p.ops.findIndex(o => o.name === 'Starlink'), manS = starI >= 0 ? m.st.acc.man[starI] / .001 : 0;
+  let h = 462, yrsR = 0; while (h > 180) { const r = (RE + h) * 1e3, v = Model.rhoAt(h, -1) * 2.2 * .075 * Math.sqrt(MU * r) * 3.15576e7 / 1e3; yrsR += 1 / v; h -= 1; }
+  const rows = [['Working satellites', fmt(T.act), '17,316 active on 26 Nov 2026, 11,177 of them Starlinks (McDowell). Other operators: about 2,700 manoeuvrable and 2,150 non-manoeuvrable payloads in low orbit (McDowell)'],
+    ['Dead satellites and rocket bodies', fmt(T.der), 'Starting value carried over from the original simulator; not independently checked here'],
+    ['Fragments over 10 cm', fmt(T.trk), 'ESA\'s MASTER-8 model (Feb 2026): 68,450 objects over 10 cm in all orbits, about 11,300 of them active payloads. The low-orbit share isn\'t given there; this model\'s total over 10 cm is ' + fmt(T.trk + T.der + T.act)],
+    ['Fragments 1–10 cm', fmt(T.un), 'ESA 2026: 1.5 million in all orbits. NASA has long quoted about 500,000'],
+    ['Debris 1 mm–1 cm', fmt(T.sub), 'ESA 2026: 230 million in all orbits'],
+    ['Catastrophic breakups a year', `${R.bR.toFixed(2)} (one in ${Math.round(1 / R.bR)} years)`, 'Only one between intact objects on record (Iridium 33 and Cosmos 2251, 2009). Experts cited by US congressional researchers expect one every 5–9 years. Note the model counts small fragments destroying cubesats as breakups'],
+    ['Working satellites lost to collisions a year', R.kills.toFixed(1), 'Five accidental collisions confirmed 1991–2021 (Cosmos 1934, Cerise, a 2005 rocket body, Iridium–Cosmos, Yunhai 1-02); few losses are publicly attributed to debris'],
+    ['Starlink avoidance manoeuvres a year', fmt(manS), '207,152 in December 2025–May 2026 (SpaceX report to the FCC), about 414,000 a year'],
+    ['Old-hardware explosions a year', (m.expRate * T.DL).toFixed(1), 'ESA: historically 10 to 11 break-ups a year of all kinds, most of them small; the model only needs the rate that holds debris steady'],
+    ['Dead Starlink falling from 462 km, quiet Sun', yrsR.toFixed(2) + ' years', 'The original simulator cites 0.81 years from a SpaceX FCC filing; not independently checked here']];
+  $('#checkT tbody').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join(''); }
+
+// ===================== exports =====================
+const plainDL = {save: async ({filename, data}) => { const blob = data instanceof Blob ? data : new Blob([data]); const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return {status: 'saved'}; }};
+let dl = window.claude ? null : plainDL; (async () => { if (!window.claude) return; try { dl = await window.claude.use('downloads'); } catch (e) { dl = null; } if (!dl) { $$('[data-x]').forEach(b => b.disabled = true); $('#expNote').textContent = 'File downloads aren\'t available in this view. Copy JSON still works.'; } })();
+const loadLib = (src, test) => new Promise((ok, no) => { if (test()) return ok(); const s = document.createElement('script'); s.src = src; s.onload = () => ok(); s.onerror = no; document.head.appendChild(s); });
+const jsonR = (k, v) => v === Infinity ? 'Infinity' : v instanceof Float64Array ? Array.from(v) : v;
+function snapshot() { return {model: 'LEO cascade lab v2', generated: new Date().toString(), params: P, seed: sim.seed, explosionRatePerDerelict: sim.expRate, now: sim.totals(), thresholds: thr, accounts: sim.st.acc, series, shells: sim.shells().map((s, i) => Object.assign({}, s, {successors: Rnow[i]})), events: sim.log, ensemble: ens, comparison: cmp}; }
+const stamp = () => `leo-cascade-lab-${sim.st.t.toFixed(1)}`;
+async function save(name, data) { try { await dl.save({filename: name, data}); $('#expNote').textContent = `Saved ${name}.`; } catch (e) { $('#expNote').textContent = e && e.code === 'declined' ? 'Save cancelled.' : `Couldn't save (${e && e.code || 'error'}).`; } }
+const paramRows = () => [['Cratering', Math.round(P.crater * 100) + '%'], ['Breakup multiplier', P.mult + '×'], ['Kill size L50', P.killL50 + ' cm'], ['Untracked 1–10 cm today', fmt(P.untracked)], ['Debris 1 mm–1 cm today', fmt(P.subcm)], ['Tracking', `10 → ${P.trackTo} cm by ${P.trackYear}`], ['Solar cycle', P.solar ? 'on' : 'off'], ['Explosions', P.expl ? 'on' : 'off'], ['Fragment–fragment', P.fragFrag ? 'on' : 'off'], ['Operator stop rule', P.opRule ? 'on' : 'off'],
+  ['Orbital-use fee', P.fee ? `$${fmt(P.fee)} from ${P.feeStart}, +${(P.feeGrowth * 100).toFixed(1)}%/yr until ${P.feeStop}${P.respond ? ', operators respond' : ''}` : 'none'], ['Debris removal', P.adr ? `${P.adr}/yr from ${P.adrStart} at $${P.adrCost}M` : 'none'], ['Discount rate', (P.discount * 100).toFixed(1) + '%'], ['Manoeuvre cost', '$' + fmt(P.manCost * 1e6)], ['Manoeuvres per collision avoided', fmt(P.manPer)]];
+const opRows = () => [['Operator', 'Today', 'Planned', 'Full by', 'Band km', 'Incl', 'Life', 'Disposal', 'Avoidance', 'Coordination', 'Mass kg', 'Area m2', 'Drag A/m', 'Shield mm', 'Cost $M', 'Revenue $M/yr'], ...P.ops.map(o => [o.name, o.n0, opTotal(o), +opFull(o).toFixed(1), o.wts ? 'spread' : `${o.lo}-${o.hi}`, o.inc, o.life, o.pd, o.pa, o.coord, o.mass, o.area, o.dragAM, o.shield, o.capex, o.rev])];
+const stateRows = () => [...$('#state').children].reduce((a, el, i, arr) => i % 2 ? a : a.concat([[el.textContent, arr[i + 1].textContent]]), []);
+const seriesRows = () => [['Year', 'Working', 'Planned', 'Dead', 'Over 10 cm', '1-10 cm', '1 mm-1 cm', 'Breakups/yr', 'From earlier collisions/yr', 'Doubling no sats (yr)', 'Revenue cum $M', 'Loss cost cum $M', 'Manoeuvre cost cum $M', 'Fees cum $M', 'Removal cum $M', 'Industry value cum $M', ...P.ops.map(o => o.name + ' working'), ...P.ops.map(o => o.name + ' lost cum')],
+  ...series.map(r => [+r.t.toFixed(2), Math.round(r.act), Math.round(r.target), Math.round(r.der), Math.round(r.trk), Math.round(r.un), Math.round(r.sub), +r.bR.toPrecision(4), +r.bRc.toPrecision(4), isFinite(r.dblNo) ? +r.dblNo.toFixed(2) : 'never', Math.round(r.rev), Math.round(r.lossCost), Math.round(r.manCost), Math.round(r.fees), Math.round(r.adrCost), Math.round(r.npv), ...r.opAct.map(Math.round), ...r.opLost.map(Math.round)])];
+function reportHTML() {
+  const imgs = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', ...(ens ? ['f1', 'f2', 'f3', 'f4'] : []), ...(cmp ? ['k1', 'k2'] : [])].map(id => [$('#' + id).closest('.chart').querySelector('h3').textContent, $('#' + id).toDataURL('image/png')]);
+  const tbl = rows => `<table>${rows.map((r, i) => `<tr>${r.map(c => i === 0 && rows.length > 2 && Array.isArray(rows[0]) && rows[0].length > 2 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>LEO cascade lab report</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:1000px;margin:30px auto;padding:0 16px;background:${css('--bg')};color:${css('--ink')}}table{border-collapse:collapse;width:100%;margin:8px 0 20px;font-size:12px}td,th{border-bottom:1px solid #8884;padding:4px 6px;text-align:left}img{width:100%;border:1px solid #8884;border-radius:8px;margin:4px 0 16px}</style></head><body>
+<h1>LEO cascade lab report</h1><p>Run state at ${esc(ym(sim.st.t))}. Status: <b>${esc(statusOf(sim.totals())[0])}</b>. ${esc(statusOf(sim.totals())[2])}</p>
+<h2>Settings</h2>${tbl(paramRows())}<h2>Operators</h2>${tbl(opRows())}<h2>State of the run</h2>${tbl(stateRows())}
+${ens ? `<h2>Ensemble</h2><p>${ens.n} runs over ${ens.years} years${ens.unc ? ', uncertain inputs varied' : ''}.</p>${$('#ePct').innerText.replace(/\n/g, ' · ')}` : ''}
+${cmp ? `<h2>Comparison</h2>${$('#cTable').outerHTML}` : ''}
+<h2>Charts</h2>${imgs.map(([t, d]) => `<h3>${esc(t)}</h3><img src="${d}">`).join('')}
+<h2>Event log (latest 400)</h2>${tbl(sim.log.slice(-400).reverse().map(e => [e.t.toFixed(2), e.txt]))}
+<p style="font-size:12px;opacity:.7">Research and teaching model, not a forecast. Operator economics are illustrative estimates.</p></body></html>`; }
+$$('[data-x]').forEach(b => b.onclick = async () => { if (!dl) return; const x = b.dataset.x; $('#expNote').textContent = 'Preparing…';
+  try {
+    if (x === 'json') return save(stamp() + '.json', JSON.stringify(snapshot(), jsonR, 1));
+    if (x === 'csv') return save(stamp() + '-series.csv', seriesRows().map(r => r.map(v => typeof v === 'string' && /[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(',')).join('\n'));
+    if (x === 'html') return save(stamp() + '-report.html', reportHTML());
+    if (x === 'xlsx') { await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', () => window.XLSX);
+      const wb = XLSX.utils.book_new(), add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n);
+      add('Summary', [['LEO cascade lab', ''], ['Date', ym(sim.st.t)], ['Status', statusOf(sim.totals())[0]], ...stateRows()]); add('Settings', [['Setting', 'Value'], ...paramRows()]); add('Operators', opRows());
+      add('Time series', seriesRows());
+      const A = sim.st.acc; add('Who pays', [['Operator', 'Dead left', 'Fragments shed', 'Lost', 'Loss cost $M', 'Manoeuvres', 'Fleet kept'], ...P.ops.map((o, k) => [o.name, Math.round(A.left[k]), Math.round(A.shed[k]), Math.round(A.lost[k]), Math.round(A.lost[k] * o.capex), Math.round(A.man[k]), +sim.st.resp[k].toFixed(3)])]);
+      add('Shells', [['From km', 'To km', 'Working', 'Dead', 'Over 10 cm', '1-10 cm', '1 mm-1 cm', 'Successors', 'Annual loss chance'], ...sim.shells().map((s, i) => [s.h, s.h + 50, Math.round(s.act), Math.round(s.der), Math.round(s.trk), Math.round(s.un), Math.round(s.sub), +(Rnow[i] || 0).toPrecision(4), +s.loss.toPrecision(4)])]);
+      add('Events', [['Year', 'Kind', 'What happened'], ...sim.log.map(e => [+e.t.toFixed(3), e.kind, e.txt])]);
+      add('Thresholds', [['Threshold', 'Year'], ['Self-sustaining', thr.ss ?? 'not reached'], ['Kessler syndrome', thr.ks ?? 'not reached'], ['Fleet below half', thr.fh ?? 'not reached']]);
+      if (ens) add('Ensemble', [['Run', 'Self-sustaining', 'Kessler', 'Fleet below half', 'Debris end', 'Working end', 'Industry value end $bn'], ...ens.res.map((r, i) => [i + 1, r.ss ?? 'never', r.ks ?? 'never', r.fh ?? 'never', Math.round(r.frag[r.frag.length - 1]), Math.round(r.act[r.act.length - 1]), +r.npv[r.npv.length - 1].toFixed(1)])]);
+      if (cmp) add('Comparison', [...$$('#cTable tr')].map(tr => [...tr.cells].map(c => c.innerText.replace('■ ', ''))));
+      return save(stamp() + '.xlsx', new Uint8Array(XLSX.write(wb, {type: 'array', bookType: 'xlsx'}))); }
+    if (x === 'pdf') { await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
+      const doc = new jspdf.jsPDF({unit: 'pt', format: 'a4'}), Wp = 595, M = 40; let y = 50; const clean = s => String(s).replace(/[–—]/g, '-').replace(/²/g, '2').replace(/[^\x20-\x7E]/g, '');
+      const line = (t, sz = 10, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(sz); doc.splitTextToSize(clean(t), Wp - 2 * M).forEach(l => { if (y > 800) { doc.addPage(); y = 50; } doc.text(l, M, y); y += sz * 1.35; }); };
+      line('LEO cascade lab report', 18, true); line(`Run state at ${ym(sim.st.t)}. Status: ${statusOf(sim.totals())[0]}. ${statusOf(sim.totals())[2]}`); y += 6;
+      line('Settings', 13, true); paramRows().forEach(r => line(`${r[0]}: ${r[1]}`, 9.5)); y += 6; line('Operators', 13, true); P.ops.forEach(o => line(`${o.name}: ${o.n0} today, ${opTotal(o)} planned by ${opFull(o).toFixed(0)}, ${o.wts ? 'spread' : o.lo + '-' + o.hi + ' km'}, disposal ${(o.pd * 100).toFixed(1)}%, avoidance ${(o.pa * 100).toFixed(2)}%, ${o.mass} kg, ${o.area} m2`, 9));
+      y += 6; line('State of the run', 13, true); stateRows().forEach(r => line(`${r[0]}: ${r[1]}`, 9.5));
+      for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', ...(ens ? ['f1', 'f2', 'f3', 'f4'] : []), ...(cmp ? ['k1', 'k2'] : [])]) { const c = $('#' + id), ih = (Wp - 2 * M) * c.height / c.width; if (y + ih + 30 > 800) { doc.addPage(); y = 50; } line(c.closest('.chart').querySelector('h3').textContent, 12, true); doc.addImage(c.toDataURL('image/png'), 'PNG', M, y, Wp - 2 * M, ih); y += ih + 14; }
+      if (cmp) { doc.addPage(); y = 50; line('Comparison', 13, true); [...$$('#cTable tbody tr')].forEach(tr => line([...tr.cells].map((c, i) => `${$$('#cTable thead th')[i].textContent}: ${c.innerText.replace('■ ', '')}`).join(' | '), 8.5)); }
+      doc.addPage(); y = 50; line('Event log (latest 200)', 13, true); sim.log.slice(-200).reverse().forEach(e => line(`${e.t.toFixed(2)}  ${e.txt}`, 8.5));
+      return save(stamp() + '-report.pdf', doc.output('arraybuffer')); }
+  } catch (e) { $('#expNote').textContent = 'Export failed: ' + (e.message || e); } });
+$('#copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(snapshot(), jsonR)); $('#expNote').textContent = 'Run data copied as JSON.'; } catch (e) { $('#expNote').textContent = 'Copy was blocked by the browser.'; } };
+
+// ===================== go =====================
+$('#themeBtn').textContent = getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'Light theme' : 'Dark theme';
+setSpeed(3); syncInputs(); buildLegend(); renderSaved();
+applyPreset(0); renderCheck();
+requestAnimationFrame(t => { lastF = t; frame(t); });
+}
+</script>
+</body>
+</html>
